@@ -3,6 +3,7 @@ from search.result import SearchResult
 from httpx import AsyncClient
 
 class GitHubProvider(SearchProvider):
+
     headers = {
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28"
@@ -14,14 +15,15 @@ class GitHubProvider(SearchProvider):
         self.name = "GitHub"
 
     async def search(self, query: str) -> list[SearchResult]:
+        quality_filter = "stars:>=10 archived:false fork:false"
 
         response = await self.client.get(
             self.url,
             params={
-            "q": query,
-            "per_page": 1,                                     # Добавить возможность выбирать количество вариантов ответа.
-            "page": 1
-        },
+                "q": f"{query} {quality_filter}",
+                "per_page": 3,                    # Добавить возможность выбирать количество вариантов ответа.
+                "page": 1
+            },
             headers=self.headers
         )
 

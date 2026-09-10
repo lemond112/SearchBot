@@ -37,28 +37,22 @@ class WikipediaProvider(SearchProvider):
         response = await self.client.get(
             url,
             params={
-            "action": "query",
-            "format": "json",
-            "list": "search",
-            "srlimit": 1,
-            "srprop": "snippet",
-            "srqdprofile": "perfield_builder_title_filter",
-            "srsearch": query
+                "action": "query",
+                "format": "json",
+                "list": "search",
+                "srlimit": 3,
+                "srprop": "snippet",
+                "srqdprofile": "perfield_builder_title_filter",
+                "srsearch": query
             },
             headers=self.headers
         )
 
         response.raise_for_status()
-
         data = response.json()
-        answers = data.get("query", {}).get("search", [])
 
         results = []
-
-        if not answers:
-            return results
-
-        for answer in answers:
+        for answer in data.get("query", {}).get("search", []):
             results.append(
                 SearchResult(
                     title=answer.get('title'),

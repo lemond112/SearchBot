@@ -7,6 +7,7 @@ from aiogram.filters import CommandStart
 from dotenv import load_dotenv
 from providers.wikipedia import WikipediaProvider
 from providers.github import GitHubProvider
+from providers.stackoverflow import StackOverflow
 from result import SearchResult
 from search.service import SearchService
 
@@ -20,6 +21,7 @@ client = httpx.AsyncClient()
 providers = [
     WikipediaProvider(client),
     GitHubProvider(client),
+    StackOverflow(client)
 ]
 search_service = SearchService(providers)
 
