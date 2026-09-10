@@ -6,6 +6,7 @@ from aiogram.types import Message
 from aiogram.filters import CommandStart
 from dotenv import load_dotenv
 from providers.wikipedia import WikipediaProvider
+from providers.github import GitHubProvider
 from result import SearchResult
 from search.service import SearchService
 
@@ -17,7 +18,8 @@ router_search = Router()
 dp.include_router(router_search)
 client = httpx.AsyncClient()
 providers = [
-    WikipediaProvider(client)
+    WikipediaProvider(client),
+    GitHubProvider(client),
 ]
 search_service = SearchService(providers)
 
