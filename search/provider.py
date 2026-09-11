@@ -6,5 +6,5 @@ class SearchProvider(ABC):
     name: str
 
     @abstractmethod
-    async def search(self, query: str) -> SearchResult:
+    async def search(self, query: str) -> list[SearchResult]:
         pass

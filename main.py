@@ -9,9 +9,38 @@ from providers.github import GitHubProvider
 from providers.stackoverflow import StackOverflow
 from result import SearchResponse
 from search.service import SearchService
-
+import logging
+from logging.handlers import TimedRotatingFileHandler
+from pathlib import Path
 
 router_search = Router()
+
+def setup_logging():
+    log_dir = Path("logs")
+    log_dir.mkdir(exist_ok=True)
+
+    log_format = "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+    formatter = logging.Formatter(log_format)
+
+    console_handler = logging.StreamHandler()
+    console_handler.setFormatter(formatter)
+
+    file_handler = TimedRotatingFileHandler(
+        filename=log_dir / "bot.log",
+        when="midnight",
+        interval=1,
+        backupCount=7,
+        encoding="utf-8",
+    )
+    file_handler.setFormatter(formatter)
+
+    logging.basicConfig(
+        level=logging.INFO,
+        handlers=[console_handler, file_handler],
+    )
+
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("aiogram").setLevel(logging.INFO)
 
 def format_search_results(search_results: SearchResponse, message: Message) -> str:
     if not search_results.results and not search_results.failed_providers:
@@ -52,6 +81,7 @@ async def message_handler(
 
 
 async def main():
+    setup_logging()
     bot = Bot(token=settings.bot_token)
     dp = Dispatcher()
     dp.include_router(router_search)
