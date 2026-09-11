@@ -14,6 +14,7 @@ from logging.handlers import TimedRotatingFileHandler
 from pathlib import Path
 
 router_search = Router()
+TELEGRAM_LIMIT = 4000    # 96 запас под разделители
 
 def setup_logging():
     log_dir = Path("logs")
@@ -42,26 +43,38 @@ def setup_logging():
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("aiogram").setLevel(logging.INFO)
 
-def format_search_results(search_results: SearchResponse, message: Message) -> str:
+def format_search_results(search_results: SearchResponse, message: Message) -> list[str]:
     if not search_results.results and not search_results.failed_providers:
-        return f'Не найдены результаты по запросу: {message.text}'
+        return [f'Не найдены результаты по запросу: {message.text}']
 
-    answers = []
+    groups = [[]]
+    length = 0
 
-    for failed_provider_name in search_results.failed_providers:
-        answers.append(
-            f"Источник {failed_provider_name} временно недоступен."
-        )
+    def add_block(block: str) -> None:
+        nonlocal length
+        if length + len(block) > TELEGRAM_LIMIT and groups[-1]:
+            groups.append([])
+            length = 0
+        groups[-1].append(block)
+        length += len(block)
+
+    for name in search_results.failed_providers:
+        add_block(f'Источник {name} временно недоступен.')
 
     for result in search_results.results:
-        answers.append(
+        clean_desc = (
+            (result.description[:300] + "...")
+            if len(result.description) > 300
+            else result.description
+        )
+        add_block(
             f'Источник: {result.source}\n'
             f'Заголовок: {result.title}\n'
-            f'Описание: {result.description}\n'
+            f'Описание: {clean_desc}\n'
             f'Ссылка: {result.url}'
         )
 
-    return '\n\n'.join(answers)
+    return ['\n\n'.join(group) for group in groups]
 
 
 @router_search.message(CommandStart())
@@ -76,8 +89,9 @@ async def message_handler(
     ):
     async with search_semaphore:
         search_results = await search_service.search(message.text)
-    answer = format_search_results(search_results, message)
-    await message.answer(answer)
+
+    for chunk in format_search_results(search_results, message):
+        await message.answer(chunk)
 
 
 async def main():
