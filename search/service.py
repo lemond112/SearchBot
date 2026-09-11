@@ -1,20 +1,25 @@
 import asyncio
 from provider import SearchProvider
-from result import SearchResult
+from result import SearchResult, SearchResponse
 
 class SearchService:
     def __init__(self, providers: list[SearchProvider]):
         self.providers = providers
 
-    async def search(self, query: str) -> list[SearchResult]:
-        if not isinstance(query, str):
-            raise TypeError("Запрос должен быть строкой")
+    @staticmethod
+    async def _safe_search(provider, query: str) -> list[SearchResult]:
+        return await asyncio.wait_for(provider.search(query), timeout=3.0)
 
-        responses = await asyncio.gather(*(provider.search(query) for provider in self.providers), return_exceptions=True)
+    async def search(self, query: str) -> SearchResponse:
+        responses = await asyncio.gather(*(self._safe_search(provider, query) for provider in self.providers), return_exceptions=True)
 
         results = []
-        for response in responses:      # Добавить обработку исключений.
-            if response:
-                results.extend(response)
+        failed_providers = []
 
-        return results
+        for provider, res in zip(self.providers, responses):
+            if isinstance(res, Exception):
+                failed_providers.append(provider.name)
+            else:
+                results.extend(res)
+
+        return SearchResponse(results, failed_providers)

@@ -48,7 +48,7 @@ class StackOverflow(SearchProvider):
             results.append(
                 SearchResult(
                     title=unescape(answer.get("title", "Заголовок отсутствует")),
-                    description=f"Теги: {tags}" if tags else "Описание отсутствует",
+                    description=f"Теги({tags})" if tags else "Описание отсутствует",
                     url=answer.get('link', "Ссылка отсутствует"),
                     source=self.name
                 )

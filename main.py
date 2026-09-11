@@ -7,27 +7,32 @@ from aiogram.filters import CommandStart
 from providers.wikipedia import WikipediaProvider
 from providers.github import GitHubProvider
 from providers.stackoverflow import StackOverflow
-from result import SearchResult
+from result import SearchResponse
 from search.service import SearchService
 
 
 router_search = Router()
 
-def format_search_results(search_results: list[SearchResult], message: Message) -> str:
-    if not search_results:
+def format_search_results(search_results: SearchResponse, message: Message) -> str:
+    if not search_results.results and not search_results.failed_providers:
         return f'Не найдены результаты по запросу: {message.text}'
 
     answers = []
 
-    for result in search_results:
+    for failed_provider_name in search_results.failed_providers:
+        answers.append(
+            f"Источник {failed_provider_name} временно недоступен."
+        )
+
+    for result in search_results.results:
         answers.append(
             f'Источник: {result.source}\n'
             f'Заголовок: {result.title}\n'
             f'Описание: {result.description}\n'
-            f'Ссылка: {result.url}\n\n'
+            f'Ссылка: {result.url}'
         )
 
-    return ''.join(answers)
+    return '\n\n'.join(answers)
 
 
 @router_search.message(CommandStart())
@@ -50,7 +55,8 @@ async def main():
     bot = Bot(token=settings.bot_token)
     dp = Dispatcher()
     dp.include_router(router_search)
-    client = httpx.AsyncClient()
+    client_timeout = httpx.Timeout(2)
+    client = httpx.AsyncClient(timeout=client_timeout)
     providers = [
         WikipediaProvider(client),
         GitHubProvider(client, settings.github_token),
