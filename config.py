@@ -1,0 +1,13 @@
+import os
+from dataclasses import dataclass
+from dotenv import load_dotenv
+
+load_dotenv()
+
+@dataclass(frozen=True)
+class Settings:
+    bot_token: str = os.getenv("BOT_TOKEN")
+    github_token: str | None = os.getenv("GITHUB_TOKEN")
+    stack_api_key: str | None = os.getenv("STACKOVERFLOW_API_TOKEN")
+
+settings = Settings()
