@@ -31,7 +31,7 @@ class WikipediaProvider(SearchProvider):
         text_without_tags = _HTML_TAG_RE.sub("", snippet)
         return unescape(text_without_tags)
 
-    async def search(self, query: str) -> list[SearchResult]:       # Добавить возможность выбирать количество вариантов ответа.
+    async def search(self, query: str, count_result: int) -> list[SearchResult]:       # Добавить возможность выбирать количество вариантов ответа.
 
         url_lang = self._get_api_url_lang(query)
         url = f"https://{url_lang}.wikipedia.org/w/api.php"
@@ -43,7 +43,7 @@ class WikipediaProvider(SearchProvider):
                     "action": "query",
                     "format": "json",
                     "list": "search",
-                    "srlimit": 3,
+                    "srlimit": count_result,
                     "srprop": "snippet",
                     "srqdprofile": "perfield_builder_title_filter",
                     "srsearch": query

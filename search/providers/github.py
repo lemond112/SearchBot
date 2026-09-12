@@ -22,10 +22,10 @@ class GitHubProvider(SearchProvider):
 
         self.limiter = AsyncLimiter(max_rate=25, time_period=60) if self._token else AsyncLimiter(max_rate=8, time_period=60)
 
-    async def search(self, query: str) -> list[SearchResult]:
+    async def search(self, query: str, count_result: int) -> list[SearchResult]:
         params = {
             "q": f"{query} {self.quality_filter}",
-            "per_page": 3,
+            "per_page": count_result,
             "page": 1
         }
 

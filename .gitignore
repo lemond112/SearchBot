@@ -19,6 +19,9 @@ __pycache__/
 *.log
 logs/
 
+user_settings/user_settings.json
+user_settings.json
+
 .idea/
 .vscode/
 

@@ -16,12 +16,12 @@ class StackOverflow(SearchProvider):
         self.headers = {"User-Agent": "learning-bot"}
         self.limiter = AsyncLimiter(max_rate=10, time_period=1) if self._api_key else AsyncLimiter(max_rate=1, time_period=1)
 
-    async def search(self, query: str) -> list[SearchResult]:
+    async def search(self, query: str, count_result: int) -> list[SearchResult]:
 
         params = {
             "q": query,
             "site": "stackoverflow",
-            "pagesize": 3,
+            "pagesize": count_result,
             "page": 1,
             "sort": "relevance",
             "order": "desc",

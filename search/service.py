@@ -10,11 +10,14 @@ class SearchService:
         self.providers = providers
 
     @staticmethod
-    async def _safe_search(provider: SearchProvider, query: str) -> list[SearchResult]:
-        return await asyncio.wait_for(provider.search(query), timeout=3.0)
+    async def _safe_search(provider: SearchProvider, query: str, count_result: int) -> list[SearchResult]:
+        return await asyncio.wait_for(provider.search(query, count_result), timeout=3.0)
 
-    async def search(self, query: str) -> SearchResponse:
-        responses = await asyncio.gather(*(self._safe_search(provider, query) for provider in self.providers), return_exceptions=True)
+    async def search(self, query: str, count_results: dict[str, int]) -> SearchResponse:
+        responses = await asyncio.gather(
+            *(self._safe_search(provider, query, count_results.get(provider.name, 3)) for provider in self.providers),
+            return_exceptions=True
+        )
 
         results = []
         failed_providers = []
