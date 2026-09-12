@@ -130,9 +130,9 @@ async def change_limit_handler(callback: CallbackQuery, users_settings: Settings
 
     if provider_name in user_limits:
         if action == "inc" and user_limits[provider_name] < 10:
-            users_settings.update_user_limit(user_id, provider_name, 1 )
+            await users_settings.update_user_limit(user_id, provider_name, 1 )
         elif action == "dec" and user_limits[provider_name] > 1:
-            users_settings.update_user_limit(user_id, provider_name, -1 )
+            await users_settings.update_user_limit(user_id, provider_name, -1 )
 
     text, reply_markup = render_settings(users_settings, user_id)
 

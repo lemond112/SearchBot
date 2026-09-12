@@ -1,6 +1,6 @@
 import asyncio
-from provider import SearchProvider
-from result import SearchResult, SearchResponse
+from search.provider import SearchProvider
+from search.result import SearchResult, SearchResponse
 import logging
 
 logger = logging.getLogger(__name__)
