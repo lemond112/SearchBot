@@ -5,10 +5,8 @@ from aiolimiter import AsyncLimiter
 
 class GitHubProvider(SearchProvider):
 
-    url = "https://api.github.com/search/repositories"
 
-    def __init__(self, client: AsyncClient, token: str | None = None):
-        self.client = client
+    def __init__(self, client: AsyncClient, url: str, token: str | None = None):
         self._token = token
         self.name = "GitHub"
         self.quality_filter = "stars:>=10 archived:false fork:false"
@@ -19,8 +17,10 @@ class GitHubProvider(SearchProvider):
         }
         if self._token:
             self.headers["Authorization"] = f"Bearer {self._token}"
-
-        self.limiter = AsyncLimiter(max_rate=25, time_period=60) if self._token else AsyncLimiter(max_rate=8, time_period=60)
+            limiter = AsyncLimiter(max_rate=25, time_period=60)
+        else:
+            limiter = AsyncLimiter(max_rate=8, time_period=60)
+        super().__init__(client, limiter=limiter, url=url)
 
     async def search(self, query: str, count_result: int) -> list[SearchResult]:
         params = {
@@ -29,15 +29,7 @@ class GitHubProvider(SearchProvider):
             "page": 1
         }
 
-        async with self.limiter:
-            response = await self.client.get(
-                self.url,
-                params=params,
-                headers=self.headers
-            )
-
-        response.raise_for_status()
-        data = response.json()
+        data = await self._safe_search(params)
 
         results = []
         for answer in data.get("items", []):

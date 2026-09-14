@@ -10,11 +10,9 @@ _HTML_TAG_RE = re.compile(r"<[^>]+>")
 
 class WikipediaProvider(SearchProvider):
 
-    def __init__(self, client: AsyncClient):
-        self.client = client
+    def __init__(self, client: AsyncClient, url: str):
         self.name = "Wikipedia"
-        self.headers = {"User-Agent": "learning-bot"}
-        self.limiter = AsyncLimiter(max_rate=50, time_period=1)
+        super().__init__(client, limiter=AsyncLimiter(max_rate=2, time_period=1), url=url)
 
     @staticmethod
     def _get_api_url_lang(query: str) -> str:
@@ -31,28 +29,23 @@ class WikipediaProvider(SearchProvider):
         text_without_tags = _HTML_TAG_RE.sub("", snippet)
         return unescape(text_without_tags)
 
-    async def search(self, query: str, count_result: int) -> list[SearchResult]:       # Добавить возможность выбирать количество вариантов ответа.
+    async def search(self, query: str, count_result: int) -> list[SearchResult]:
 
         url_lang = self._get_api_url_lang(query)
-        url = f"https://{url_lang}.wikipedia.org/w/api.php"
+        if url_lang == "ru":
+            self.url = self.url.replace("https://en.", "https://ru.", 1)
 
-        async with self.limiter:
-            response = await self.client.get(
-                url,
-                params={
-                    "action": "query",
-                    "format": "json",
-                    "list": "search",
-                    "srlimit": count_result,
-                    "srprop": "snippet",
-                    "srqdprofile": "perfield_builder_title_filter",
-                    "srsearch": query
-                },
-                headers=self.headers
-            )
+        params = {
+            "action": "query",
+            "format": "json",
+            "list": "search",
+            "srlimit": count_result,
+            "srprop": "snippet",
+            "srqdprofile": "perfield_builder_title_filter",
+            "srsearch": query
+        }
 
-        response.raise_for_status()
-        data = response.json()
+        data = await self._safe_search(params)
 
         results = []
         for answer in data.get("query", {}).get("search", []):
