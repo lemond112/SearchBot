@@ -8,7 +8,6 @@ from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMar
 import httpx
 from config import settings
 from search.providers import GitHubProvider, StackOverflow, WikipediaProvider
-from search.result import SearchResponse
 from search.service import SearchService
 from user_settings import SettingsStorage
 
@@ -41,40 +40,6 @@ def setup_logging():
 
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("aiogram").setLevel(logging.INFO)
-
-def format_search_results(search_results: SearchResponse,message: Message) -> list[str]:
-    if not search_results.results and not search_results.failed_providers:
-        return [f'Не найдены результаты по запросу: {message.text}']
-
-    groups = [[]]
-    length = 0
-
-    def add_block(block: str) -> None:
-        nonlocal length
-        if length + len(block) > TELEGRAM_LIMIT and groups[-1]:
-            groups.append([])
-            length = 0
-        groups[-1].append(block)
-        length += len(block)
-
-    for name in search_results.failed_providers:
-        add_block(f'Источник {name} временно недоступен.')
-
-    for result in search_results.results:
-        clean_desc = (
-            (result.description[:300] + "...")
-            if len(result.description) > 300
-            else result.description
-        )
-        add_block(
-            f'Источник: {result.source}\n'
-            f'Заголовок: {result.title}\n'
-            f'Описание: {clean_desc}\n'
-            f'Ссылка: {result.url}'
-        )
-
-    return ['\n\n'.join(group) for group in groups]
-
 
 def render_settings(
         users_settings: SettingsStorage,
@@ -142,18 +107,30 @@ async def change_limit_handler(callback: CallbackQuery, users_settings: Settings
     await callback.answer()
 
 @router_search.message(F.text)
-async def message_handler(
+async def search_query_handler(
         message: Message,
         search_service: SearchService,
         search_semaphore: asyncio.Semaphore,
         users_settings: SettingsStorage
     ):
+    query = message.text.strip()
+
+    if len(query) < 2:
+        await message.answer("Запрос слишком короткий. Введите хотя бы 2 символа.")
+        return
+
+    if len(query) > 200:
+        await message.answer(
+            "Запрос слишком длинный (максимум 200 символов). Попробуйте сформулировать короче."
+        )
+        return
+
     user_limit = users_settings.get_user_limits(message.from_user.id)
 
     async with search_semaphore:
-        search_results = await search_service.search(message.text, user_limit)
+        search_results = await search_service.search(query, user_limit)
 
-    for chunk in format_search_results(search_results, message):
+    for chunk in search_results:
         await message.answer(chunk)
 
 
@@ -162,9 +139,9 @@ async def main():
 
     client = httpx.AsyncClient(timeout=httpx.Timeout(2))
     providers = [
-        WikipediaProvider(client),
-        GitHubProvider(client, settings.github_token),
-        StackOverflow(client, settings.stack_api_key),
+        WikipediaProvider(client, settings.wikipedia_api_url),
+        GitHubProvider(client, settings.github_api_url, settings.github_token),
+        StackOverflow(client, settings.stackoverflow_api_url, settings.stack_api_key),
     ]
 
     bot = Bot(token=settings.bot_token)
