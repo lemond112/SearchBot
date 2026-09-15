@@ -4,9 +4,8 @@ from httpx import AsyncClient
 from search.provider import SearchProvider
 from search.result import SearchResult
 
+
 class GitHubProvider(SearchProvider):
-
-
     def __init__(self, client: AsyncClient, url: str, token: str | None = None):
         self._token = token
         limiter = (
@@ -20,17 +19,16 @@ class GitHubProvider(SearchProvider):
         self.headers = {
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "learning-bot"
+            "User-Agent": "learning-bot",
         }
         if self._token:
             self.headers["Authorization"] = f"Bearer {self._token}"
-
 
     async def search(self, query: str, count_result: int) -> list[SearchResult]:
         params = {
             "q": f"{query} {self.quality_filter}",
             "per_page": count_result,
-            "page": 1
+            "page": 1,
         }
 
         data = await self._safe_search(params)
@@ -39,10 +37,10 @@ class GitHubProvider(SearchProvider):
         for answer in data.get("items", []):
             results.append(
                 SearchResult(
-                    title=answer.get('full_name', "Заголовок отсутствует"),
-                    description=answer.get('description') or "Описание отсутствует",
-                    url=answer.get('html_url', "Ссылка отсутствует"),
-                    source=self.name
+                    title=answer.get("full_name", "Заголовок отсутствует"),
+                    description=answer.get("description") or "Описание отсутствует",
+                    url=answer.get("html_url", "Ссылка отсутствует"),
+                    source=self.name,
                 )
             )
 

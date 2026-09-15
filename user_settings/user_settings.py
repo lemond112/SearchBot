@@ -4,12 +4,12 @@ import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / 'data'
+DATA_DIR = BASE_DIR / "data"
 
 
 class SettingsStorage:
-    SETTINGS_FILE = DATA_DIR / 'user_settings.json'
-    TEMP_FILE = DATA_DIR / 'temp_user_settings.json'
+    SETTINGS_FILE = DATA_DIR / "user_settings.json"
+    TEMP_FILE = DATA_DIR / "temp_user_settings.json"
 
     def __init__(self, default_limit: dict[str, int]):
         self.default_limit = default_limit
@@ -19,14 +19,14 @@ class SettingsStorage:
 
     def _load_settings(self):
         try:
-            with open(self.SETTINGS_FILE, 'r', encoding='utf-8') as f:
+            with open(self.SETTINGS_FILE, "r", encoding="utf-8") as f:
                 return json.load(f)
         except Exception:
             return {}
 
     def _save_settings(self):
         DATA_DIR.mkdir(parents=True, exist_ok=True)
-        with open(self.TEMP_FILE, 'w', encoding='utf-8') as f:
+        with open(self.TEMP_FILE, "w", encoding="utf-8") as f:
             json.dump(self.users, f, indent=4)
         os.replace(self.TEMP_FILE, self.SETTINGS_FILE)
 
@@ -36,7 +36,9 @@ class SettingsStorage:
             self.users[user_id] = self.default_limit.copy()
         return self.users[user_id]
 
-    async def update_user_limit(self, user_id: int, provider_name: str, step: int) -> bool:
+    async def update_user_limit(
+        self, user_id: int, provider_name: str, step: int
+    ) -> bool:
         async with self._lock:
             user_limit = self.get_user_limits(user_id)
             provider_limit = user_limit.get(provider_name, 3)

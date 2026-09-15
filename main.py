@@ -40,6 +40,7 @@ def setup_logging():
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("aiogram").setLevel(logging.INFO)
 
+
 async def main():
     setup_logging()
 
@@ -65,12 +66,13 @@ async def main():
             providers=providers,
             users_settings=SettingsStorage(
                 {provider.name: 3 for provider in providers}
-            )
+            ),
         )
     finally:
         await client.aclose()
         if bot.session:
             await bot.session.close()
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     asyncio.run(main())

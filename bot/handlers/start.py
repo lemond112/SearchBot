@@ -9,6 +9,7 @@ from user_settings import SettingsStorage
 
 router_start = Router()
 
+
 @router_start.message(CommandStart())
 async def cmd_start(message: Message, users_settings: SettingsStorage):
     user_id = message.from_user.id

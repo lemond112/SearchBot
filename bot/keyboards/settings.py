@@ -18,7 +18,11 @@ def get_settings_keyboard(user_limits: dict[str, int]) -> InlineKeyboardMarkup:
         inline_keyboard.append(row)
 
     inline_keyboard.append(
-        [InlineKeyboardButton(text="✅ Сохранить и закрыть", callback_data="save_settings")]
+        [
+            InlineKeyboardButton(
+                text="✅ Сохранить и закрыть", callback_data="save_settings"
+            )
+        ]
     )
 
     return InlineKeyboardMarkup(inline_keyboard=inline_keyboard)

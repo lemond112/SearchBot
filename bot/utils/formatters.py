@@ -6,9 +6,10 @@ from search.result import SearchResult
 logger = logging.getLogger(__name__)
 TELEGRAM_LIMIT = 4000  # 96 запас под разделители
 
+
 def format_search_results(
-            search_result: list[tuple[str, list[SearchResult]]]
-            ) -> list[str]:
+    search_result: list[tuple[str, list[SearchResult]]],
+) -> list[str]:
     groups = [[]]
     length = 0
 
@@ -22,13 +23,13 @@ def format_search_results(
 
     for provider_name, results in search_result:
         if not results:
-            add_block(f'Источник {provider_name}: поиск не дал результата.')
+            add_block(f"Источник {provider_name}: поиск не дал результата.")
         elif isinstance(results, SearchProviderError):
-            add_block(f'Источник {provider_name}: {str(results)}')
+            add_block(f"Источник {provider_name}: {str(results)}")
         elif isinstance(results, Exception):
             logger.error(
                 f"Непредвиденная ошибка в провайдере {provider_name}: {results!r}",
-                exc_info=results
+                exc_info=results,
             )
             add_block(f"Источник {provider_name}: произошла внутренняя ошибка сервиса.")
         else:
@@ -39,10 +40,10 @@ def format_search_results(
                     else result.description
                 )
                 add_block(
-                    f'Источник: {result.source}\n'
-                    f'Заголовок: {result.title}\n'
-                    f'Описание: {clean_desc}\n'
-                    f'Ссылка: {result.url}'
+                    f"Источник: {result.source}\n"
+                    f"Заголовок: {result.title}\n"
+                    f"Описание: {clean_desc}\n"
+                    f"Ссылка: {result.url}"
                 )
 
-    return ['\n\n'.join(group) for group in groups]
+    return ["\n\n".join(group) for group in groups]

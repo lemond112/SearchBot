@@ -10,13 +10,14 @@ from user_settings import SettingsStorage
 
 router_search = Router()
 
+
 @router_search.message(F.text)
 async def search_query_handler(
-        message: Message,
-        search_service: SearchService,
-        search_semaphore: Semaphore,
-        users_settings: SettingsStorage
-    ):
+    message: Message,
+    search_service: SearchService,
+    search_semaphore: Semaphore,
+    users_settings: SettingsStorage,
+):
     query = message.text.strip()
 
     if len(query) < 2:

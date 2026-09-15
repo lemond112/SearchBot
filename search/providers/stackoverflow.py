@@ -8,7 +8,6 @@ from search.result import SearchResult
 
 
 class StackOverflow(SearchProvider):
-
     url = "https://api.stackexchange.com/2.3/search/advanced"
 
     def __init__(self, client: AsyncClient, url: str, api_key: str | None = None):
@@ -46,8 +45,8 @@ class StackOverflow(SearchProvider):
                 SearchResult(
                     title=unescape(answer.get("title", "Заголовок отсутствует")),
                     description=f"Теги({tags})" if tags else "Описание отсутствует",
-                    url=answer.get('link', "Ссылка отсутствует"),
-                    source=self.name
+                    url=answer.get("link", "Ссылка отсутствует"),
+                    source=self.name,
                 )
             )
 

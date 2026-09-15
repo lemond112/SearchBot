@@ -7,6 +7,7 @@ from user_settings import SettingsStorage
 
 router_settings = Router()
 
+
 def get_settings_text(user_limits: dict[str, int]) -> str:
     lines = ["⚙️ <b>Количество ответов от провайдеров:</b>\n"]
 
@@ -16,6 +17,7 @@ def get_settings_text(user_limits: dict[str, int]) -> str:
     lines.append("\nНажимайте кнопки ниже для регулировки:")
     return "\n".join(lines)
 
+
 @router_settings.callback_query(F.data == "save_settings")
 async def save_settings_handler(callback: CallbackQuery):
     await callback.message.delete()
@@ -24,8 +26,12 @@ async def save_settings_handler(callback: CallbackQuery):
     )
     await callback.answer()
 
+
 @router_settings.callback_query(F.data.startswith("change:"))
-async def change_limit_handler(callback: CallbackQuery, users_settings: SettingsStorage,):
+async def change_limit_handler(
+    callback: CallbackQuery,
+    users_settings: SettingsStorage,
+):
     _, provider_name, action = callback.data.split(":")
     user_id = callback.from_user.id
     user_limits = users_settings.get_user_limits(user_id)
@@ -41,7 +47,5 @@ async def change_limit_handler(callback: CallbackQuery, users_settings: Settings
     text = get_settings_text(user_limits)
     reply_markup = get_settings_keyboard(user_limits)
 
-    await callback.message.edit_text(
-        text, reply_markup=reply_markup, parse_mode="HTML"
-    )
+    await callback.message.edit_text(text, reply_markup=reply_markup, parse_mode="HTML")
     await callback.answer()
