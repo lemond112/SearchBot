@@ -1,6 +1,7 @@
 import logging
-from search.result import SearchResult
+
 from exceptions import SearchProviderError
+from search.result import SearchResult
 
 logger = logging.getLogger(__name__)
 TELEGRAM_LIMIT = 4000  # 96 запас под разделители

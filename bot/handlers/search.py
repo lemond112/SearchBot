@@ -1,9 +1,11 @@
 from asyncio import Semaphore
+
 from aiogram import F, Router
 from aiogram.types import Message
-from user_settings import SettingsStorage
-from search.service import SearchService
+
 from bot.utils.formatters import format_search_results
+from search.service import SearchService
+from user_settings import SettingsStorage
 
 
 router_search = Router()

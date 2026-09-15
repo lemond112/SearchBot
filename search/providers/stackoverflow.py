@@ -1,8 +1,10 @@
+from html import unescape
+
+from aiolimiter import AsyncLimiter
+from httpx import AsyncClient
+
 from search.provider import SearchProvider
 from search.result import SearchResult
-from httpx import AsyncClient
-from html import unescape
-from aiolimiter import AsyncLimiter
 
 
 class StackOverflow(SearchProvider):

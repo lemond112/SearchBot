@@ -1,11 +1,13 @@
-import httpx
+from abc import ABC, abstractmethod
 import asyncio
 import logging
-from abc import ABC, abstractmethod
-from aiolimiter import AsyncLimiter
-from search.result import SearchResult
-from exceptions import NetworkTimeoutError, ResourceLimitError, SearchProviderError
 from typing import Any
+
+from aiolimiter import AsyncLimiter
+import httpx
+
+from exceptions import NetworkTimeoutError, ResourceLimitError, SearchProviderError
+from search.result import SearchResult
 
 logger = logging.getLogger(__name__)
 

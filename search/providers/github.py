@@ -1,7 +1,8 @@
+from aiolimiter import AsyncLimiter
+from httpx import AsyncClient
+
 from search.provider import SearchProvider
 from search.result import SearchResult
-from httpx import AsyncClient
-from aiolimiter import AsyncLimiter
 
 class GitHubProvider(SearchProvider):
 

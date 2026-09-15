@@ -1,9 +1,11 @@
-import re
 from html import unescape
+import re
+
+from aiolimiter import AsyncLimiter
+from httpx import AsyncClient
+
 from search.provider import SearchProvider
 from search.result import SearchResult
-from httpx import AsyncClient
-from aiolimiter import AsyncLimiter
 
 _HTML_TAG_RE = re.compile(r"<[^>]+>")
 

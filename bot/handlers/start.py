@@ -1,9 +1,10 @@
 from aiogram import Router
 from aiogram.filters import CommandStart
 from aiogram.types import Message
-from user_settings import SettingsStorage
-from bot.keyboards.settings import get_settings_keyboard
+
 from bot.handlers.settings import get_settings_text
+from bot.keyboards.settings import get_settings_keyboard
+from user_settings import SettingsStorage
 
 
 router_start = Router()

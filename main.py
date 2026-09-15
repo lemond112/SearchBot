@@ -1,14 +1,16 @@
 import asyncio
 import logging
-import httpx
 from logging.handlers import TimedRotatingFileHandler
 from pathlib import Path
+
 from aiogram import Bot, Dispatcher, Router
+import httpx
+
+from bot.handlers import router_search, router_settings, router_start
 from config import settings
 from search.providers import GitHubProvider, StackOverflow, WikipediaProvider
 from search.service import SearchService
 from user_settings import SettingsStorage
-from bot.handlers import router_start, router_settings, router_search
 
 
 def setup_logging():

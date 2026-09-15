@@ -1,8 +1,8 @@
-
 from aiogram import F, Router
 from aiogram.types import CallbackQuery
-from user_settings import SettingsStorage
+
 from bot.keyboards.settings import get_settings_keyboard
+from user_settings import SettingsStorage
 
 
 router_settings = Router()
