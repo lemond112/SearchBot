@@ -11,7 +11,7 @@ class Settings:
     stack_api_key: str | None = os.getenv("STACKOVERFLOW_API_TOKEN")
 
     github_api_url: str = "https://api.github.com/search/repositories"
-    wikipedia_api_url: str = "https://en.wikipedia.org/w/api.php"
+    wikipedia_api_url: str = "https://{lang}.wikipedia.org/w/api.php"
     stackoverflow_api_url: str = "https://api.stackexchange.com/2.3/search/advanced"
 
 settings = Settings()

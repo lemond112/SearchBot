@@ -32,8 +32,7 @@ class WikipediaProvider(SearchProvider):
     async def search(self, query: str, count_result: int) -> list[SearchResult]:
 
         url_lang = self._get_api_url_lang(query)
-        if url_lang == "ru":
-            self.url = self.url.replace("https://en.", "https://ru.", 1)
+        request_url = self.url.format(lang=url_lang)
 
         params = {
             "action": "query",
@@ -45,7 +44,7 @@ class WikipediaProvider(SearchProvider):
             "srsearch": query
         }
 
-        data = await self._safe_search(params)
+        data = await self._safe_search(params, url=request_url)
 
         results = []
         for answer in data.get("query", {}).get("search", []):
