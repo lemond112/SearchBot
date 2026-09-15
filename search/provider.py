@@ -26,56 +26,75 @@ class SearchProvider(ABC):
     async def search(self, query: str, count_result: int) -> list[SearchResult]:
         pass
 
-    async def _make_request(
-        self, params: dict, url: str | None = None
+    async def _fetch_once(
+        self, target_url: str, params: dict[str, Any]
     ) -> dict[str, Any]:
-        if url is not None:
-            target_url = url
-        else:
-            target_url = self.url
-
         async with self.limiter:
             try:
                 response = await self.client.get(
                     target_url, params=params, headers=self.headers
                 )
                 response.raise_for_status()
-                data = response.json()
-
+                return response.json()
             except httpx.PoolTimeout as e:
-                logger.error("Закончились свободные соединения в пуле httpx!")
+                logger.error(
+                    f"[{self.name}] Закончились свободные соединения в пуле httpx!"
+                )
                 raise ResourceLimitError() from e
-
-            except httpx.TimeoutException as e:
-                logger.warning(f"Внешний сервис {self.name} не ответил за 2с: {e}")
+            except (httpx.TimeoutException, httpx.NetworkError) as e:
+                logger.warning(
+                    f"[{self.name}] Сбой сети или таймаут при обращении к сервису: {e}"
+                )
                 raise NetworkTimeoutError() from e
-
             except httpx.HTTPStatusError as e:
-                if e.response.status_code in (429, 403):
+                status = e.response.status_code
+                if status in (429, 403):
                     logger.warning(
-                        f"Внешний сервис {self.name} ограничил нас по частоте, код {e.response.status_code}"
+                        f"[{self.name}] Сервис ограничил нас по частоте (HTTP {status})"
                     )
                     raise ResourceLimitError() from e
-                logger.exception("Ошибка статуса внешнего сервиса")
+                logger.exception(
+                    f"[{self.name}] Ошибка статуса внешнего сервиса (HTTP {status})"
+                )
                 raise SearchProviderError() from e
-
             except Exception as e:
-                logger.exception("Непредвиденный сбой при запросе к провайдеру")
+                logger.exception(
+                    f"[{self.name}] Непредвиденный сбой при запросе к провайдеру"
+                )
                 raise SearchProviderError() from e
 
-            return data
+    async def _fetch_with_retry(
+        self, params: dict[str, Any], url: str | None = None
+    ) -> dict[str, Any]:
+        if url is None:
+            url = self.url
+
+        max_attempts = 2
+
+        for attempt in range(1, max_attempts + 1):
+            try:
+                return await self._fetch_once(url, params)
+            except NetworkTimeoutError:
+                if attempt == max_attempts:
+                    logger.warning(
+                        f"[{self.name}] Сеть не ответила после {max_attempts} попыток"
+                    )
+                    raise
+
+                logger.info(f"[{self.name}] Таймаут сети. Быстрый повтор попытки 2...")
+                await asyncio.sleep(0.1)
+
+        raise NetworkTimeoutError(f"[{self.name}] Не удалось получить ответ от сервиса")
 
     async def _safe_search(
-        self, params: dict, url: str | None = None
+        self, params: dict[str, Any], url: str | None = None
     ) -> dict[str, Any]:
         try:
-            response = await asyncio.wait_for(
-                self._make_request(params, url), timeout=3.0
+            return await asyncio.wait_for(
+                self._fetch_with_retry(params, url), timeout=3.0
             )
-            return response
-
         except TimeoutError as e:
             logger.error(
-                f"Очередь рейт-лимитера {self.__class__.__name__} перегружена, не дождались слота за 3с"
+                f"[{self.name}] Очередь рейт-лимитера перегружена или сервис не уложился в лимит 3с"
             )
             raise ResourceLimitError() from e

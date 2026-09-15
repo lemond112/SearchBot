@@ -44,7 +44,13 @@ def setup_logging():
 async def main():
     setup_logging()
 
-    client = httpx.AsyncClient(timeout=httpx.Timeout(2))
+    client_timeout = httpx.Timeout(
+        connect=0.8,
+        read=1.2,
+        write=0.5,
+        pool=1.5,
+    )
+    client = httpx.AsyncClient(timeout=client_timeout)
     providers = [
         WikipediaProvider(client, settings.wikipedia_api_url),
         GitHubProvider(client, settings.github_api_url, settings.github_token),
