@@ -25,7 +25,7 @@ def format_search_results(
         if not results:
             add_block(f"Источник {provider_name}: поиск не дал результата.")
         elif isinstance(results, SearchProviderError):
-            add_block(f"Источник {provider_name}: {str(results)}")
+            add_block(f"Источник {provider_name}: {results!s}")
         elif isinstance(results, Exception):
             logger.error(
                 f"Непредвиденная ошибка в провайдере {provider_name}: {results!r}",

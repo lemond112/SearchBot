@@ -1,10 +1,10 @@
-from abc import ABC, abstractmethod
 import asyncio
 import logging
+from abc import ABC, abstractmethod
 from typing import Any
 
-from aiolimiter import AsyncLimiter
 import httpx
+from aiolimiter import AsyncLimiter
 
 from exceptions import NetworkTimeoutError, ResourceLimitError, SearchProviderError
 from search.result import SearchResult
@@ -56,11 +56,11 @@ class SearchProvider(ABC):
                         f"Внешний сервис {self.name} ограничил нас по частоте, код {e.response.status_code}"
                     )
                     raise ResourceLimitError() from e
-                logger.exception(f"Ошибка статуса: {e}")
+                logger.exception("Ошибка статуса внешнего сервиса")
                 raise SearchProviderError() from e
 
             except Exception as e:
-                logger.exception(f"Непредвиденный сбой при запросе к провайдеру: {e}")
+                logger.exception("Непредвиденный сбой при запросе к провайдеру")
                 raise SearchProviderError() from e
 
             return data

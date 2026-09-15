@@ -4,7 +4,7 @@ from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 def get_settings_keyboard(user_limits: dict[str, int]) -> InlineKeyboardMarkup:
     inline_keyboard = []
 
-    for provider_name, value in user_limits.items():
+    for provider_name in user_limits:
         row = [
             InlineKeyboardButton(
                 text=f"➖ {provider_name}",

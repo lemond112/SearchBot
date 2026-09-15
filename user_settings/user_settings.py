@@ -21,7 +21,7 @@ class SettingsStorage:
         try:
             with open(self.SETTINGS_FILE, "r", encoding="utf-8") as f:
                 return json.load(f)
-        except Exception:
+        except (FileNotFoundError, json.JSONDecodeError):
             return {}
 
     def _save_settings(self):

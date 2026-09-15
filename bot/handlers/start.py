@@ -6,7 +6,6 @@ from bot.handlers.settings import get_settings_text
 from bot.keyboards.settings import get_settings_keyboard
 from user_settings import SettingsStorage
 
-
 router_start = Router()
 
 

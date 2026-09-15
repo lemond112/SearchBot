@@ -4,7 +4,6 @@ import logging
 from search.provider import SearchProvider
 from search.result import SearchResult
 
-
 logger = logging.getLogger(__name__)
 
 

@@ -3,8 +3,8 @@ import logging
 from logging.handlers import TimedRotatingFileHandler
 from pathlib import Path
 
-from aiogram import Bot, Dispatcher, Router
 import httpx
+from aiogram import Bot, Dispatcher, Router
 
 from bot.handlers import router_search, router_settings, router_start
 from config import settings
