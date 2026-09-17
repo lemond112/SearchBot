@@ -4,7 +4,7 @@ from logging.handlers import TimedRotatingFileHandler
 from pathlib import Path
 
 import httpx
-from aiogram import Bot, Dispatcher, Router
+from aiogram import Bot, Dispatcher
 
 from bot.handlers import router_search, router_settings, router_start
 from config import settings
@@ -57,12 +57,9 @@ async def main():
         StackOverflow(client, settings.stackoverflow_api_url, settings.stack_api_key),
     ]
 
-    router = Router()
-    router.include_routers(router_start, router_settings, router_search)
-
     bot = Bot(token=settings.bot_token)
     dp = Dispatcher()
-    dp.include_router(router)
+    dp.include_routers(router_start, router_settings, router_search)
 
     try:
         await dp.start_polling(
