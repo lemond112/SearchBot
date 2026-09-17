@@ -5,6 +5,7 @@ from aiolimiter import AsyncLimiter
 from httpx import AsyncClient
 
 from search.provider import SearchProvider
+from search.query import SearchQuery
 from search.result import SearchResult
 
 _HTML_TAG_RE = re.compile(r"<[^>]+>")
@@ -33,9 +34,9 @@ class WikipediaProvider(SearchProvider):
         text_without_tags = _HTML_TAG_RE.sub("", snippet)
         return unescape(text_without_tags)
 
-    async def search(self, query: str, count_result: int) -> list[SearchResult]:
+    async def search(self, query: SearchQuery, count_result: int) -> list[SearchResult]:
 
-        url_lang = self._get_api_url_lang(query)
+        url_lang = self._get_api_url_lang(query.text)
         request_url = self.url.format(lang=url_lang)
 
         params = {
@@ -45,7 +46,7 @@ class WikipediaProvider(SearchProvider):
             "srlimit": count_result,
             "srprop": "snippet",
             "srqdprofile": "perfield_builder_title_filter",
-            "srsearch": query,
+            "srsearch": query.text,
         }
 
         data = await self._safe_search(params, url=request_url)

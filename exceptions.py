@@ -26,3 +26,9 @@ class NetworkTimeoutError(SearchProviderError):
         message: str = "Поисковый сервис временно недоступен. Попробуйте позже.",
     ):
         super().__init__(message)
+
+
+class InvalidSearchQueryError(ValueError):
+    """Исключение при некорректной длине или формате поискового запроса."""
+
+    pass

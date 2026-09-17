@@ -1,5 +1,5 @@
 from aiogram import F, Router
-from aiogram.types import CallbackQuery
+from aiogram.types import CallbackQuery, Message
 
 from bot.keyboards.settings import get_settings_keyboard
 from user_settings import SettingsStorage
@@ -19,6 +19,9 @@ def get_settings_text(user_limits: dict[str, int]) -> str:
 
 @router_settings.callback_query(F.data == "save_settings")
 async def save_settings_handler(callback: CallbackQuery):
+    if not isinstance(callback.message, Message):
+        return
+
     await callback.message.delete()
     await callback.message.answer(
         "Настройки сохранены! Теперь введите поисковый запрос"
@@ -31,6 +34,9 @@ async def change_limit_handler(
     callback: CallbackQuery,
     users_settings: SettingsStorage,
 ):
+    if not callback.data or not isinstance(callback.message, Message):
+        return
+
     _, provider_name, action = callback.data.split(":")
     user_id = callback.from_user.id
     user_limits = users_settings.get_user_limits(user_id)

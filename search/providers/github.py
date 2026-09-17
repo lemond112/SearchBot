@@ -2,6 +2,7 @@ from aiolimiter import AsyncLimiter
 from httpx import AsyncClient
 
 from search.provider import SearchProvider
+from search.query import SearchQuery
 from search.result import SearchResult
 
 
@@ -24,9 +25,9 @@ class GitHubProvider(SearchProvider):
         if self._token:
             self.headers["Authorization"] = f"Bearer {self._token}"
 
-    async def search(self, query: str, count_result: int) -> list[SearchResult]:
+    async def search(self, query: SearchQuery, count_result: int) -> list[SearchResult]:
         params = {
-            "q": f"{query} {self.quality_filter}",
+            "q": f"{query.text} {self.quality_filter}",
             "per_page": count_result,
             "page": 1,
         }

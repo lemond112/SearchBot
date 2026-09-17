@@ -31,10 +31,10 @@ class SettingsStorage:
         os.replace(self.TEMP_FILE, self.SETTINGS_FILE)
 
     def get_user_limits(self, user_id: int) -> dict[str, int]:
-        user_id = str(user_id)
-        if user_id not in self.users:
-            self.users[user_id] = self.default_limit.copy()
-        return self.users[user_id]
+        user_key = str(user_id)
+        if user_key not in self.users:
+            self.users[user_key] = self.default_limit.copy()
+        return self.users[user_key]
 
     async def update_user_limit(
         self, user_id: int, provider_name: str, step: int

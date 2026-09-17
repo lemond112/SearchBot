@@ -1,9 +1,12 @@
 from asyncio import Semaphore
+from typing import cast
 
 from aiogram import F, Router
 from aiogram.types import Message
 
 from bot.utils.formatters import format_search_results
+from exceptions import InvalidSearchQueryError
+from search.query import SearchQuery
 from search.service import SearchService
 from user_settings import SettingsStorage
 
@@ -17,16 +20,13 @@ async def search_query_handler(
     search_semaphore: Semaphore,
     users_settings: SettingsStorage,
 ):
-    query = message.text.strip()
-
-    if len(query) < 2:
-        await message.answer("Запрос слишком короткий. Введите хотя бы 2 символа.")
+    if not message.from_user:
         return
 
-    if len(query) > 200:
-        await message.answer(
-            "Запрос слишком длинный (максимум 200 символов). Попробуйте сформулировать короче."
-        )
+    try:
+        query = SearchQuery(text=cast(str, message.text))
+    except InvalidSearchQueryError as err:
+        await message.answer(str(err))
         return
 
     user_limit = users_settings.get_user_limits(message.from_user.id)

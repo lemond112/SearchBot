@@ -11,6 +11,8 @@ router_start = Router()
 
 @router_start.message(CommandStart())
 async def cmd_start(message: Message, users_settings: SettingsStorage):
+    if not message.from_user:
+        return
     user_id = message.from_user.id
     user_limits = users_settings.get_user_limits(user_id)
     text = get_settings_text(user_limits)

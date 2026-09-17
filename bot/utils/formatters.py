@@ -8,9 +8,9 @@ TELEGRAM_LIMIT = 4000  # 96 запас под разделители
 
 
 def format_search_results(
-    search_result: list[tuple[str, list[SearchResult]]],
+    search_result: list[tuple[str, list[SearchResult] | BaseException]],
 ) -> list[str]:
-    groups = [[]]
+    groups: list[list[str]] = [[]]
     length = 0
 
     def add_block(block: str) -> None:
@@ -26,7 +26,7 @@ def format_search_results(
             add_block(f"Источник {provider_name}: поиск не дал результата.")
         elif isinstance(results, SearchProviderError):
             add_block(f"Источник {provider_name}: {results!s}")
-        elif isinstance(results, Exception):
+        elif isinstance(results, BaseException):
             logger.error(
                 f"Непредвиденная ошибка в провайдере {provider_name}: {results!r}",
                 exc_info=results,

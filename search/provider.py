@@ -7,6 +7,7 @@ import httpx
 from aiolimiter import AsyncLimiter
 
 from exceptions import NetworkTimeoutError, ResourceLimitError, SearchProviderError
+from search.query import SearchQuery
 from search.result import SearchResult
 
 logger = logging.getLogger(__name__)
@@ -23,7 +24,7 @@ class SearchProvider(ABC):
         self.headers = {"User-Agent": "learning-bot"}
 
     @abstractmethod
-    async def search(self, query: str, count_result: int) -> list[SearchResult]:
+    async def search(self, query: SearchQuery, count_result: int) -> list[SearchResult]:
         pass
 
     async def _fetch_once(

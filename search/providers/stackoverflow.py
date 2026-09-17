@@ -4,6 +4,7 @@ from aiolimiter import AsyncLimiter
 from httpx import AsyncClient
 
 from search.provider import SearchProvider
+from search.query import SearchQuery
 from search.result import SearchResult
 
 
@@ -20,10 +21,10 @@ class StackOverflow(SearchProvider):
         )
         super().__init__(client, limiter=limiter, url=url)
 
-    async def search(self, query: str, count_result: int) -> list[SearchResult]:
+    async def search(self, query: SearchQuery, count_result: int) -> list[SearchResult]:
 
         params = {
-            "q": query,
+            "q": query.text,
             "site": "stackoverflow",
             "pagesize": count_result,
             "page": 1,
