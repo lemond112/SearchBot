@@ -6,10 +6,10 @@ from bot.handlers.settings import get_settings_text
 from bot.keyboards.settings import get_settings_keyboard
 from user_settings import SettingsStorage
 
-router_start = Router()
+router = Router()
 
 
-@router_start.message(CommandStart())
+@router.message(CommandStart())
 async def cmd_start(message: Message, users_settings: SettingsStorage):
     if not message.from_user:
         return

@@ -10,10 +10,10 @@ from search.query import SearchQuery
 from search.service import SearchService
 from user_settings import SettingsStorage
 
-router_search = Router()
+router = Router()
 
 
-@router_search.message(F.text)
+@router.message(F.text)
 async def search_query_handler(
     message: Message,
     search_service: SearchService,

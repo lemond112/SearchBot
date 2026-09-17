@@ -4,7 +4,7 @@ from aiogram.types import CallbackQuery, Message
 from bot.keyboards.settings import get_settings_keyboard
 from user_settings import SettingsStorage
 
-router_settings = Router()
+router = Router()
 
 
 def get_settings_text(user_limits: dict[str, int]) -> str:
@@ -17,7 +17,7 @@ def get_settings_text(user_limits: dict[str, int]) -> str:
     return "\n".join(lines)
 
 
-@router_settings.callback_query(F.data == "save_settings")
+@router.callback_query(F.data == "save_settings")
 async def save_settings_handler(callback: CallbackQuery):
     if not isinstance(callback.message, Message):
         return
@@ -29,7 +29,7 @@ async def save_settings_handler(callback: CallbackQuery):
     await callback.answer()
 
 
-@router_settings.callback_query(F.data.startswith("change:"))
+@router.callback_query(F.data.startswith("change:"))
 async def change_limit_handler(
     callback: CallbackQuery,
     users_settings: SettingsStorage,

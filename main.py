@@ -6,7 +6,7 @@ from pathlib import Path
 import httpx
 from aiogram import Bot, Dispatcher
 
-from bot.handlers import router_search, router_settings, router_start
+from bot.handlers import handlers_router
 from config import settings
 from search.providers import GitHubProvider, StackOverflow, WikipediaProvider
 from search.service import SearchService
@@ -59,7 +59,7 @@ async def main():
 
     bot = Bot(token=settings.bot_token)
     dp = Dispatcher()
-    dp.include_routers(router_start, router_settings, router_search)
+    dp.include_router(handlers_router)
 
     try:
         await dp.start_polling(
