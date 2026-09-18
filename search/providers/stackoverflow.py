@@ -13,7 +13,7 @@ class StackOverflow(SearchProvider):
         self._api_key = api_key
         self.name = "StackOverflow"
         limiter = (
-            AsyncLimiter(max_rate=10, time_period=1)
+            AsyncLimiter(max_rate=5, time_period=1)
             if self._api_key
             else AsyncLimiter(max_rate=1, time_period=1)
         )

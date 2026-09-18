@@ -57,5 +57,5 @@ class SettingsStorage:
             user_limit[provider_name] = new_val
             payload = json.dumps(self.users, indent=4)
 
-        await asyncio.to_thread(self._write_file, payload)
+            await asyncio.to_thread(self._write_file, payload)
         return True

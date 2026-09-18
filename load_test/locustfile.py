@@ -1,4 +1,5 @@
 import itertools
+import os
 import random
 
 from locust import HttpUser, constant_pacing, tag, task
@@ -90,6 +91,12 @@ def make_telegram_callback_update(
     }
 
 
+# Acceptable SLA response time threshold in seconds.
+# For Long Polling bots (like SearchBot main.py), 10.0s is normal backpressure tolerance.
+# For strict Webhook testing (Telegram 5.0s hard cutoff), run with: LOCUST_TIMEOUT_S=5.0
+MAX_RESPONSE_TIME_S = float(os.getenv("LOCUST_TIMEOUT_S", "10.0"))
+
+
 class BaseTelegramUser(HttpUser):
     """Base user with initialized user identification and paced wait time."""
 
@@ -109,9 +116,9 @@ class BaseTelegramUser(HttpUser):
         ) as response:
             if response.status_code != 200:
                 response.failure(f"HTTP {response.status_code}: {response.text}")
-            elif response.elapsed.total_seconds() > 5.0:
+            elif response.elapsed.total_seconds() > MAX_RESPONSE_TIME_S:
                 response.failure(
-                    f"Processing exceeded 5.0s Telegram timeout ({response.elapsed.total_seconds():.2f}s)"
+                    f"Processing exceeded {MAX_RESPONSE_TIME_S:.1f}s timeout threshold ({response.elapsed.total_seconds():.2f}s)"
                 )
             else:
                 response.success()

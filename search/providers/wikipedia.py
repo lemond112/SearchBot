@@ -15,7 +15,7 @@ class WikipediaProvider(SearchProvider):
     def __init__(self, client: AsyncClient, url: str):
         self.name = "Wikipedia"
         super().__init__(
-            client, limiter=AsyncLimiter(max_rate=2, time_period=1), url=url
+            client, limiter=AsyncLimiter(max_rate=5, time_period=1), url=url
         )
 
     @staticmethod

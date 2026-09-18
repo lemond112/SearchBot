@@ -37,8 +37,9 @@ class MockedSession(BaseSession):
     async def stream_content(
         self,
         url: str,
-        headers: Any = None,
+        headers: dict[str, Any] | None = None,
         timeout: int = 30,
         chunk_size: int = 65536,
+        raise_for_status: bool = True,
     ) -> AsyncGenerator[bytes, None]:
         yield b""
