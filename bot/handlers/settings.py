@@ -39,7 +39,6 @@ async def change_limit_handler(
 
     _, provider_name, action = callback.data.split(":")
     user_id = callback.from_user.id
-    user_limits = users_settings.get_user_limits(user_id)
 
     step = 1 if action == "inc" else -1
     updated = await users_settings.update_user_limit(user_id, provider_name, step)
@@ -48,6 +47,8 @@ async def change_limit_handler(
         msg = "Достигнут максимум" if action == "inc" else "Достигнут минимум"
         await callback.answer(msg, show_alert=False)
         return
+
+    user_limits = users_settings.get_user_limits(user_id)
 
     text = get_settings_text(user_limits)
     reply_markup = get_settings_keyboard(user_limits)

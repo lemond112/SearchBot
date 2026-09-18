@@ -1,6 +1,6 @@
 import asyncio
 import json
-import os
+import tempfile
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -9,7 +9,6 @@ DATA_DIR = BASE_DIR / "data"
 
 class SettingsStorage:
     SETTINGS_FILE = DATA_DIR / "user_settings.json"
-    TEMP_FILE = DATA_DIR / "temp_user_settings.json"
 
     def __init__(self, default_limit: dict[str, int]):
         self.default_limit = default_limit
@@ -24,23 +23,31 @@ class SettingsStorage:
         except (FileNotFoundError, json.JSONDecodeError):
             return {}
 
-    def _save_settings(self):
+    def _write_file(self, content: str) -> None:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
-        with open(self.TEMP_FILE, "w", encoding="utf-8") as f:
-            json.dump(self.users, f, indent=4)
-        os.replace(self.TEMP_FILE, self.SETTINGS_FILE)
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            dir=DATA_DIR,
+            delete=False,
+            encoding="utf-8",
+        ) as f:
+            f.write(content)
+            temp_path = Path(f.name)
+        temp_path.replace(self.SETTINGS_FILE)
 
     def get_user_limits(self, user_id: int) -> dict[str, int]:
         user_key = str(user_id)
-        if user_key not in self.users:
-            self.users[user_key] = self.default_limit.copy()
-        return self.users[user_key]
+        return self.users.get(user_key, self.default_limit).copy()
 
     async def update_user_limit(
         self, user_id: int, provider_name: str, step: int
     ) -> bool:
+        user_key = str(user_id)
         async with self._lock:
-            user_limit = self.get_user_limits(user_id)
+            if user_key not in self.users:
+                self.users[user_key] = self.default_limit.copy()
+
+            user_limit = self.users[user_key]
             provider_limit = user_limit.get(provider_name, 3)
             new_val = max(1, min(10, provider_limit + step))
 
@@ -48,5 +55,7 @@ class SettingsStorage:
                 return False
 
             user_limit[provider_name] = new_val
-            await asyncio.to_thread(self._save_settings)
-            return True
+            payload = json.dumps(self.users, indent=4)
+
+        await asyncio.to_thread(self._write_file, payload)
+        return True
