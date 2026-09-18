@@ -6,6 +6,7 @@ from typing import Any
 import httpx
 from aiolimiter import AsyncLimiter
 
+from config import settings
 from exceptions import NetworkTimeoutError, ResourceLimitError, SearchProviderError
 from search.query import SearchQuery
 from search.result import SearchResult
@@ -21,7 +22,7 @@ class SearchProvider(ABC):
         self.client = client
         self.limiter = limiter
         self.url = url
-        self.headers = {"User-Agent": "learning-bot"}
+        self.headers = {"User-Agent": settings.user_agent or "learning-bot"}
 
     @abstractmethod
     async def search(self, query: SearchQuery, count_result: int) -> list[SearchResult]:

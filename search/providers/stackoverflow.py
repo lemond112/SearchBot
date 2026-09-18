@@ -9,8 +9,6 @@ from search.result import SearchResult
 
 
 class StackOverflow(SearchProvider):
-    url = "https://api.stackexchange.com/2.3/search/advanced"
-
     def __init__(self, client: AsyncClient, url: str, api_key: str | None = None):
         self._api_key = api_key
         self.name = "StackOverflow"

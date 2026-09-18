@@ -17,10 +17,9 @@ class GitHubProvider(SearchProvider):
         super().__init__(client, limiter=limiter, url=url)
         self.name = "GitHub"
         self.quality_filter = "stars:>=10 archived:false fork:false"
-        self.headers = {
+        self.headers |= {
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "learning-bot",
         }
         if self._token:
             self.headers["Authorization"] = f"Bearer {self._token}"

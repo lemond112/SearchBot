@@ -16,5 +16,7 @@ class Settings:
     wikipedia_api_url: str = "https://{lang}.wikipedia.org/w/api.php"
     stackoverflow_api_url: str = "https://api.stackexchange.com/2.3/search/advanced"
 
+    user_agent: str | None = os.getenv("USER_AGENT")
+
 
 settings = Settings()
