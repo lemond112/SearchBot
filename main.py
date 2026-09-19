@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import sys
 from logging.handlers import TimedRotatingFileHandler
 from pathlib import Path
 
@@ -8,7 +9,7 @@ from aiogram import Bot, Dispatcher
 
 from bot.handlers import handlers_router
 from config import settings
-from search.providers import GitHubProvider, StackOverflow, WikipediaProvider
+from search.providers import GitHubProvider, StackOverflowProvider, WikipediaProvider
 from search.service import SearchService
 from user_settings import SettingsStorage
 
@@ -44,17 +45,24 @@ def setup_logging():
 async def main():
     setup_logging()
 
+    if not settings.bot_token:
+        logging.critical("Переменная BOT_TOKEN не задана в .env!")
+        sys.exit("Ошибка: BOT_TOKEN не задан. Запуск невозможен.")
+
     client_timeout = httpx.Timeout(
-        connect=0.8,
-        read=1.2,
+        connect=1.0,
+        read=2.0,
         write=0.5,
-        pool=1.5,
+        pool=1.0,
     )
-    client = httpx.AsyncClient(timeout=client_timeout)
+    client = httpx.AsyncClient(
+        timeout=client_timeout,
+        headers={"User-Agent": settings.user_agent or "searching-bot"}
+    )
     providers = [
         WikipediaProvider(client, settings.wikipedia_api_url),
         GitHubProvider(client, settings.github_api_url, settings.github_token),
-        StackOverflow(client, settings.stackoverflow_api_url, settings.stack_api_key),
+        StackOverflowProvider(client, settings.stackoverflow_api_url, settings.stack_api_key),
     ]
 
     bot = Bot(token=settings.bot_token)
@@ -64,11 +72,11 @@ async def main():
     try:
         await dp.start_polling(
             bot,
-            search_service=SearchService(providers),
-            search_semaphore=asyncio.Semaphore(100),
+            search_service=SearchService(providers, settings.default_results_limit),
+            search_semaphore=asyncio.Semaphore(settings.semaphore),
             providers=providers,
             users_settings=SettingsStorage(
-                {provider.name: 3 for provider in providers}
+                {provider.name: settings.default_results_limit for provider in providers}
             ),
         )
     finally:

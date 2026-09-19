@@ -11,7 +11,7 @@ from bot.handlers import handlers_router
 from config import settings
 from load_test.mock_providers import create_mock_providers
 from load_test.mock_session import MockedSession
-from search.providers import GitHubProvider, StackOverflow, WikipediaProvider
+from search.providers import GitHubProvider, StackOverflowProvider, WikipediaProvider
 from search.service import SearchService
 from user_settings import SettingsStorage
 
@@ -54,8 +54,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--semaphore-limit",
         type=int,
-        default=100,
-        help="Concurrent search semaphore limit (default: 100)",
+        default=settings.semaphore,
+        help=f"Concurrent search semaphore limit (default: {settings.semaphore})",
     )
     parser.add_argument(
         "--handle-in-background",
@@ -96,11 +96,14 @@ def create_app(args: argparse.Namespace) -> web.Application:
             write=0.5,
             pool=1.5,
         )
-        http_client = httpx.AsyncClient(timeout=client_timeout)
+        http_client = httpx.AsyncClient(
+            timeout=client_timeout,
+            headers={"User-Agent": settings.user_agent or "learning-bot"},
+        )
         providers = [
             WikipediaProvider(http_client, settings.wikipedia_api_url),
             GitHubProvider(http_client, settings.github_api_url, settings.github_token),
-            StackOverflow(
+            StackOverflowProvider(
                 http_client, settings.stackoverflow_api_url, settings.stack_api_key
             ),
         ]
@@ -113,9 +116,11 @@ def create_app(args: argparse.Namespace) -> web.Application:
         providers = create_mock_providers(simulated_delay_ms=args.simulated_delay_ms)
         mode = "mock_providers"
 
-    search_service = SearchService(providers)
+    search_service = SearchService(providers, settings.default_results_limit)
     search_semaphore = asyncio.Semaphore(args.semaphore_limit)
-    default_limits = {provider.name: 3 for provider in providers}
+    default_limits = {
+        provider.name: settings.default_results_limit for provider in providers
+    }
     users_settings = SettingsStorage(default_limits)
 
     dp = Dispatcher()

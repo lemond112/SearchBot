@@ -1,7 +1,9 @@
+import logging
 from asyncio import Semaphore
 from typing import cast
 
 from aiogram import F, Router
+from aiogram.exceptions import TelegramAPIError, TelegramForbiddenError
 from aiogram.types import Message
 
 from bot.utils.formatters import format_search_results
@@ -10,6 +12,7 @@ from search.query import SearchQuery
 from search.service import SearchService
 from user_settings import SettingsStorage
 
+logger = logging.getLogger(__name__)
 router = Router()
 
 
@@ -37,4 +40,10 @@ async def search_query_handler(
     text = format_search_results(search_results)
 
     for chunk in text:
-        await message.answer(chunk)
+        try:
+            await message.answer(chunk)
+        except TelegramForbiddenError:
+            break
+        except TelegramAPIError as err:
+            logger.warning(f"Ошибка отправки сообщения: {err}")
+            break

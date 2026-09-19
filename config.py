@@ -8,7 +8,7 @@ load_dotenv()
 
 @dataclass(frozen=True)
 class Settings:
-    bot_token: str = os.environ["BOT_TOKEN"]
+    bot_token: str | None = os.getenv("BOT_TOKEN")
     github_token: str | None = os.getenv("GITHUB_TOKEN")
     stack_api_key: str | None = os.getenv("STACKOVERFLOW_API_TOKEN")
 
@@ -17,6 +17,9 @@ class Settings:
     stackoverflow_api_url: str = "https://api.stackexchange.com/2.3/search/advanced"
 
     user_agent: str | None = os.getenv("USER_AGENT")
+
+    semaphore: int = 100
+    default_results_limit: int = 3
 
 
 settings = Settings()

@@ -37,18 +37,23 @@ class SettingsStorage:
 
     def get_user_limits(self, user_id: int) -> dict[str, int]:
         user_key = str(user_id)
-        return self.users.get(user_key, self.default_limit).copy()
+        saved_limits = self.users.get(user_key, {})
+        return self.default_limit | saved_limits
 
     async def update_user_limit(
         self, user_id: int, provider_name: str, step: int
     ) -> bool:
         user_key = str(user_id)
+
         async with self._lock:
+            if provider_name not in self.default_limit:
+                return False
+
             if user_key not in self.users:
                 self.users[user_key] = self.default_limit.copy()
 
             user_limit = self.users[user_key]
-            provider_limit = user_limit.get(provider_name, 3)
+            provider_limit = user_limit.get(provider_name, self.default_limit[provider_name])
             new_val = max(1, min(10, provider_limit + step))
 
             if new_val == provider_limit:
@@ -58,4 +63,5 @@ class SettingsStorage:
             payload = json.dumps(self.users, indent=4)
 
             await asyncio.to_thread(self._write_file, payload)
+
         return True
