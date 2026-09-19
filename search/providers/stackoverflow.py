@@ -1,14 +1,18 @@
+import logging
 from html import unescape
 
 from aiolimiter import AsyncLimiter
 from httpx import AsyncClient
 
+from exceptions import ResourceLimitError
 from search.provider import SearchProvider
 from search.query import SearchQuery
 from search.result import SearchResult
 
+logger = logging.getLogger(__name__)
 
-class StackOverflow(SearchProvider):
+
+class StackOverflowProvider(SearchProvider):
     def __init__(self, client: AsyncClient, url: str, api_key: str | None = None):
         self._api_key = api_key
         self.name = "StackOverflow"
@@ -36,6 +40,12 @@ class StackOverflow(SearchProvider):
             params["key"] = self._api_key
 
         data = await self._safe_search(params)
+
+        if "error_id" in data:
+            logger.warning(
+                f"[{self.name}] Ошибка API: {data.get('error_message')}(id: {data.get('error_id')})"
+            )
+            raise ResourceLimitError()
 
         results = []
         for answer in data.get("items", []):

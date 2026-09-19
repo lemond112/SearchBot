@@ -6,7 +6,6 @@ from typing import Any
 import httpx
 from aiolimiter import AsyncLimiter
 
-from config import settings
 from exceptions import NetworkTimeoutError, ResourceLimitError, SearchProviderError
 from search.query import SearchQuery
 from search.result import SearchResult
@@ -22,7 +21,7 @@ class SearchProvider(ABC):
         self.client = client
         self.limiter = limiter
         self.url = url
-        self.headers = {"User-Agent": settings.user_agent or "learning-bot"}
+        self.headers: dict[str, str] = {}
 
     @abstractmethod
     async def search(self, query: SearchQuery, count_result: int) -> list[SearchResult]:
@@ -93,10 +92,10 @@ class SearchProvider(ABC):
     ) -> dict[str, Any]:
         try:
             return await asyncio.wait_for(
-                self._fetch_with_retry(params, url), timeout=3.0
+                self._fetch_with_retry(params, url), timeout=4.5
             )
         except TimeoutError as e:
             logger.error(
-                f"[{self.name}] Очередь рейт-лимитера перегружена или сервис не уложился в лимит 3с"
+                f"[{self.name}] Очередь рейт-лимитера перегружена или сервис не уложился в лимит 4.5с"
             )
             raise ResourceLimitError() from e

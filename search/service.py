@@ -9,15 +9,16 @@ logger = logging.getLogger(__name__)
 
 
 class SearchService:
-    def __init__(self, providers: list[SearchProvider]):
+    def __init__(self, providers: list[SearchProvider], default_limit: int):
         self.providers = providers
+        self.default_limit = default_limit
 
     async def search(
         self, query: SearchQuery, user_limit: dict[str, int]
     ) -> list[tuple[str, list[SearchResult] | BaseException]]:
         responses = await asyncio.gather(
             *(
-                provider.search(query, user_limit.get(provider.name, 3))
+                provider.search(query, user_limit.get(provider.name, self.default_limit))
                 for provider in self.providers
             ),
             return_exceptions=True,

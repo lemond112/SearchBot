@@ -9,15 +9,15 @@ from search.result import SearchResult
 class GitHubProvider(SearchProvider):
     def __init__(self, client: AsyncClient, url: str, token: str | None = None):
         self._token = token
+        self.name = "GitHub"
         limiter = (
             AsyncLimiter(max_rate=25, time_period=60)
             if self._token
             else AsyncLimiter(max_rate=8, time_period=60)
         )
         super().__init__(client, limiter=limiter, url=url)
-        self.name = "GitHub"
         self.quality_filter = "stars:>=10 archived:false fork:false"
-        self.headers |= {
+        self.headers = {
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
         }

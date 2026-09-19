@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import ClassVar
 
 from exceptions import InvalidSearchQueryError
 
@@ -7,8 +8,8 @@ from exceptions import InvalidSearchQueryError
 class SearchQuery:
     text: str
 
-    MIN_LENGTH: int = 2
-    MAX_LENGTH: int = 200
+    MIN_LENGTH: ClassVar[int] = 2
+    MAX_LENGTH: ClassVar[int] = 200
 
     def __post_init__(self) -> None:
         self.text = self.text.strip()

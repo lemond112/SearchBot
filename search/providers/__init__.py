@@ -1,5 +1,5 @@
 from .github import GitHubProvider
-from .stackoverflow import StackOverflow
+from .stackoverflow import StackOverflowProvider
 from .wikipedia import WikipediaProvider
 
-__all__ = ["GitHubProvider", "StackOverflow", "WikipediaProvider"]
+__all__ = ["GitHubProvider", "StackOverflowProvider", "WikipediaProvider"]
