@@ -72,8 +72,9 @@ async def main():
     try:
         await dp.start_polling(
             bot,
-            search_service=SearchService(providers, settings.default_results_limit),
-            search_semaphore=asyncio.Semaphore(settings.semaphore),
+            search_service=SearchService(
+                providers, settings.default_results_limit, asyncio.Semaphore(settings.semaphore)
+            ),
             providers=providers,
             users_settings=SettingsStorage(
                 {provider.name: settings.default_results_limit for provider in providers}

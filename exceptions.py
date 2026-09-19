@@ -32,3 +32,13 @@ class InvalidSearchQueryError(ValueError):
     """Исключение при некорректной длине или формате поискового запроса."""
 
     pass
+
+class ServiceOverloadedError(SearchProviderError):
+    """Слишком много одновременных поисковых запросов."""
+
+    def __init__(
+        self,
+        message: str = "Все линии поиска сейчас заняты. Пожалуйста, повторите запрос через пару секунд.",
+    ):
+        super().__init__(message)
+

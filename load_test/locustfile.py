@@ -92,9 +92,8 @@ def make_telegram_callback_update(
 
 
 # Acceptable SLA response time threshold in seconds.
-# For Long Polling bots (like SearchBot main.py), 10.0s is normal backpressure tolerance.
-# For strict Webhook testing (Telegram 5.0s hard cutoff), run with: LOCUST_TIMEOUT_S=5.0
-MAX_RESPONSE_TIME_S = float(os.getenv("LOCUST_TIMEOUT_S", "10.0"))
+# Telegram Webhook hard cutoff is 5.0s (requests taking longer will trigger webhook redelivery/timeouts).
+MAX_RESPONSE_TIME_S = float(os.getenv("LOCUST_TIMEOUT_S", "5.0"))
 
 
 class BaseTelegramUser(HttpUser):

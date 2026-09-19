@@ -116,8 +116,10 @@ def create_app(args: argparse.Namespace) -> web.Application:
         providers = create_mock_providers(simulated_delay_ms=args.simulated_delay_ms)
         mode = "mock_providers"
 
-    search_service = SearchService(providers, settings.default_results_limit)
     search_semaphore = asyncio.Semaphore(args.semaphore_limit)
+    search_service = SearchService(
+        providers, settings.default_results_limit, search_semaphore
+    )
     default_limits = {
         provider.name: settings.default_results_limit for provider in providers
     }
@@ -128,7 +130,6 @@ def create_app(args: argparse.Namespace) -> web.Application:
 
     # Populate workflow data for DI injection into handlers
     dp["search_service"] = search_service
-    dp["search_semaphore"] = search_semaphore
     dp["providers"] = providers
     dp["users_settings"] = users_settings
 
@@ -145,7 +146,6 @@ def create_app(args: argparse.Namespace) -> web.Application:
         bot=bot,
         handle_in_background=args.handle_in_background,
         search_service=search_service,
-        search_semaphore=search_semaphore,
         providers=providers,
         users_settings=users_settings,
     )
