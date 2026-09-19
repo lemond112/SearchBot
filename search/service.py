@@ -11,10 +11,11 @@ logger = logging.getLogger(__name__)
 
 class SearchService:
     def __init__(
-            self,
-            providers: list[SearchProvider],
-            default_limit: int,
-            semaphore: asyncio.Semaphore):
+        self,
+        providers: list[SearchProvider],
+        default_limit: int,
+        semaphore: asyncio.Semaphore,
+    ):
         self.providers = providers
         self.default_limit = default_limit
         self.semaphore = semaphore
@@ -28,7 +29,9 @@ class SearchService:
         async with self.semaphore:
             responses = await asyncio.gather(
                 *(
-                    provider.search(query, user_limit.get(provider.name, self.default_limit))
+                    provider.search(
+                        query, user_limit.get(provider.name, self.default_limit)
+                    )
                     for provider in self.providers
                 ),
                 return_exceptions=True,

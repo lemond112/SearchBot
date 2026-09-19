@@ -57,12 +57,14 @@ async def main():
     )
     client = httpx.AsyncClient(
         timeout=client_timeout,
-        headers={"User-Agent": settings.user_agent or "searching-bot"}
+        headers={"User-Agent": settings.user_agent or "searching-bot"},
     )
     providers = [
         WikipediaProvider(client, settings.wikipedia_api_url),
         GitHubProvider(client, settings.github_api_url, settings.github_token),
-        StackOverflowProvider(client, settings.stackoverflow_api_url, settings.stack_api_key),
+        StackOverflowProvider(
+            client, settings.stackoverflow_api_url, settings.stack_api_key
+        ),
     ]
 
     bot = Bot(token=settings.bot_token)
@@ -73,11 +75,16 @@ async def main():
         await dp.start_polling(
             bot,
             search_service=SearchService(
-                providers, settings.default_results_limit, asyncio.Semaphore(settings.semaphore)
+                providers,
+                settings.default_results_limit,
+                asyncio.Semaphore(settings.semaphore),
             ),
             providers=providers,
             users_settings=SettingsStorage(
-                {provider.name: settings.default_results_limit for provider in providers}
+                {
+                    provider.name: settings.default_results_limit
+                    for provider in providers
+                }
             ),
         )
     finally:

@@ -33,6 +33,7 @@ class InvalidSearchQueryError(ValueError):
 
     pass
 
+
 class ServiceOverloadedError(SearchProviderError):
     """Слишком много одновременных поисковых запросов."""
 
@@ -41,4 +42,3 @@ class ServiceOverloadedError(SearchProviderError):
         message: str = "Все линии поиска сейчас заняты. Пожалуйста, повторите запрос через пару секунд.",
     ):
         super().__init__(message)
-

@@ -53,7 +53,9 @@ class SettingsStorage:
                 self.users[user_key] = self.default_limit.copy()
 
             user_limit = self.users[user_key]
-            provider_limit = user_limit.get(provider_name, self.default_limit[provider_name])
+            provider_limit = user_limit.get(
+                provider_name, self.default_limit[provider_name]
+            )
             new_val = max(1, min(10, provider_limit + step))
 
             if new_val == provider_limit:

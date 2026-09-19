@@ -14,4 +14,3 @@ router = Router()
 async def handle_user_facing_error(event: ErrorEvent) -> None:
     if event.update.message:
         await event.update.message.answer(str(event.exception))
-
