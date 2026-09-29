@@ -113,11 +113,18 @@ class BaseTelegramUser(HttpUser):
         with self.client.post(
             "/webhook", json=payload, name=name, catch_response=True
         ) as response:
+            # Use Locust's monotonic response_time (perf_counter) to avoid wall-clock jumps on Linux/WSL2
+            duration_s = (
+                response.request_meta["response_time"] / 1000.0
+                if hasattr(response, "request_meta")
+                and "response_time" in response.request_meta
+                else response.elapsed.total_seconds()
+            )
             if response.status_code != 200:
                 response.failure(f"HTTP {response.status_code}: {response.text}")
-            elif response.elapsed.total_seconds() > MAX_RESPONSE_TIME_S:
+            elif duration_s > MAX_RESPONSE_TIME_S:
                 response.failure(
-                    f"Processing exceeded {MAX_RESPONSE_TIME_S:.1f}s timeout threshold ({response.elapsed.total_seconds():.2f}s)"
+                    f"Processing exceeded {MAX_RESPONSE_TIME_S:.1f}s timeout threshold ({duration_s:.2f}s)"
                 )
             else:
                 response.success()
