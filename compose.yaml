@@ -6,5 +6,10 @@ services:
     volumes:
       - bot-data:/app/data
 
+networks:
+  default:
+    driver_opts:
+      com.docker.network.driver.mtu: "${DOCKER_MTU:-1500}"
+
 volumes:
   bot-data:
