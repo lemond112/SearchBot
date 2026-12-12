@@ -42,7 +42,7 @@
 
 ## Стек технологий
 
-- **Python 3.12+**
+- **Python 3.12-3.14** (по умолчанию 3.12)
 - **[aiogram 3.x](https://github.com/aiogram/aiogram)** — современный асинхронный фреймворк для Telegram Bot API
 - **[httpx](https://github.com/encode/httpx)** — асинхронный HTTP-клиент с поддержкой пулов и гибких таймаутов
 - **[aiolimiter](https://github.com/mjpieters/aiolimiter)** — асинхронное управление частотой запросов (rate limiter)
@@ -99,8 +99,9 @@ SearchBot/
 ├── logs/                         # Папка с ротируемыми логами
 ├── main.py                       # Точка входа: сборка бота, DI и запуск polling
 ├── .env.example                  # Шаблон переменных окружения
-├── requirements.txt              # Зафиксированные зависимости
-└── ruff.toml                     # Конфигурация линтера и форматтера Ruff
+├── .python-version               # Версия Python по умолчанию для uv
+├── pyproject.toml                # Зависимости и настройки проверок
+└── uv.lock                       # Зафиксированные версии зависимостей
 ```
 
 ---
@@ -113,18 +114,17 @@ git clone <url-репозитория>
 cd SearchBot
 ```
 
-### 2. Создание и активация виртуального окружения
+### 2. Установка зависимостей
+
+Установите [uv](https://docs.astral.sh/uv/getting-started/installation/) и выполните команду из корня проекта.
+
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+uv sync --locked
 ```
 
-### 3. Установка зависимостей
-```bash
-pip install -r requirements.txt
-```
+Команда создаёт `.venv` и устанавливает зависимости бота из `uv.lock`. Инструменты разработки и нагрузочного тестирования подключаются отдельными группами `dev` и `load-test`.
 
-### 4. Настройка переменных окружения
+### 3. Настройка переменных окружения
 Скопируйте шаблон `.env.example` в `.env`:
 ```bash
 cp .env.example .env
@@ -143,9 +143,9 @@ USER_AGENT="SearchBot/1.0 (https://github.com/your-username/SearchBot; your_emai
 - `STACKOVERFLOW_API_TOKEN` *(опционально)* — ключ приложения StackExchange (увеличивает квоту).
 - `USER_AGENT` *(опционально)* — заголовок User-Agent для корректной идентификации запросов к внешним сервисам (в т.ч. Wikipedia API).
 
-### 5. Запуск бота
+### 4. Запуск бота
 ```bash
-python main.py
+uv run --locked python main.py
 ```
 
 ---
@@ -160,12 +160,12 @@ python main.py
 
 ## Проверка и форматирование кода
 
-Для статического анализа и автоформатирования кодовой базы используется **Ruff**:
+Ruff проверяет стиль и форматирование исходников Python. Mypy проверяет типы во всём проекте, включая нагрузочный стенд.
 
 ```bash
-# Проверка линтером
-ruff check .
-
-# Автоматическое форматирование
-ruff format .
+uv run --locked --group dev ruff check .
+uv run --locked --group dev ruff format --check .
+uv run --locked --all-groups mypy .
 ```
+
+Для автоформатирования выполните `uv run --locked --group dev ruff format .`.

@@ -42,13 +42,11 @@ Telegram-боты в продакшене под высокой нагрузко
 
 ## 2. Установка зависимостей
 
-Активируйте виртуальное окружение и установите зависимости:
+Из корня проекта установите зависимости бота и группу `load-test` из `uv.lock` с помощью [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ```bash
-source .venv/bin/activate
-pip install -r requirements.txt
+uv sync --locked --group load-test
 ```
-*(Используется стабильная версия `locust==2.46.6`)*
 
 ---
 
@@ -58,12 +56,12 @@ pip install -r requirements.txt
 
 ### Вариант А: Безопасный режим с моками (Рекомендуется для 100 RPS)
 ```bash
-python -m load_test.server
+uv run --locked --group load-test python -m load_test.server
 ```
 
 ### Вариант Б: Режим с реальными внешними API
 ```bash
-python -m load_test.server --real-providers
+uv run --locked --group load-test python -m load_test.server --real-providers
 ```
 
 #### Дополнительные параметры CLI сервера:
@@ -97,30 +95,30 @@ curl http://127.0.0.1:8080/health
 
 #### 1. Только одиночный поиск (Single Search):
 ```bash
-locust -f load_test/locustfile.py SingleSearchUser --headless -u 100 -r 25 --run-time 1m --host http://127.0.0.1:8080
+uv run --locked --group load-test locust -f load_test/locustfile.py SingleSearchUser --headless -u 100 -r 25 --run-time 1m --host http://127.0.0.1:8080
 ```
 
 #### 2. Только множественный поиск (Multi Search):
 ```bash
-locust -f load_test/locustfile.py MultiSearchUser --headless -u 100 -r 25 --run-time 1m --host http://127.0.0.1:8080
+uv run --locked --group load-test locust -f load_test/locustfile.py MultiSearchUser --headless -u 100 -r 25 --run-time 1m --host http://127.0.0.1:8080
 ```
 
 #### 3. Только совместный сценарий (Settings + Search):
 ```bash
-locust -f load_test/locustfile.py SettingsAndSearchUser --headless -u 100 -r 25 --run-time 1m --host http://127.0.0.1:8080
+uv run --locked --group load-test locust -f load_test/locustfile.py SettingsAndSearchUser --headless -u 100 -r 25 --run-time 1m --host http://127.0.0.1:8080
 ```
 
 #### 4. Комплексный смешанный тест (все 3 сценария одновременно):
 При запуске без указания конкретного класса Locust распределяет 100 пользователей по весам (40% single, 40% multi, 20% settings+search), выдавая **суммарно ровно 100 RPS**:
 ```bash
-locust -f load_test/locustfile.py --headless -u 100 -r 25 --run-time 1m --host http://127.0.0.1:8080
+uv run --locked --group load-test locust -f load_test/locustfile.py --headless -u 100 -r 25 --run-time 1m --host http://127.0.0.1:8080
 ```
 
 #### Порог допустимого времени ответа (SLA таймаут):
 - По умолчанию в [`locustfile.py`](locustfile.py) задан предел `5.0` сек (`LOCUST_TIMEOUT_S=5.0`), отражающий жесткий таймаут доставки вебхуков со стороны серверов Telegram (запросы свыше 5 сек признаются неудачными).
 - Для более мягкого тестирования (например, симуляции поведения бота через Long Polling) можно увеличить порог:
 ```bash
-LOCUST_TIMEOUT_S=10.0 locust -f load_test/locustfile.py --headless -u 100 -r 25 --run-time 1m --host http://127.0.0.1:8080
+LOCUST_TIMEOUT_S=10.0 uv run --locked --group load-test locust -f load_test/locustfile.py --headless -u 100 -r 25 --run-time 1m --host http://127.0.0.1:8080
 ```
 
 ---
@@ -129,10 +127,10 @@ LOCUST_TIMEOUT_S=10.0 locust -f load_test/locustfile.py --headless -u 100 -r 25 
 Каждая задача снабжена тегами для гибкого запуска:
 ```bash
 # Запустить только поисковые задачи:
-locust -f load_test/locustfile.py --tags search --headless -u 100 -r 25 --run-time 1m --host http://127.0.0.1:8080
+uv run --locked --group load-test locust -f load_test/locustfile.py --tags search --headless -u 100 -r 25 --run-time 1m --host http://127.0.0.1:8080
 
 # Запустить только сценарий с настройками:
-locust -f load_test/locustfile.py --tags settings --headless -u 100 -r 25 --run-time 1m --host http://127.0.0.1:8080
+uv run --locked --group load-test locust -f load_test/locustfile.py --tags settings --headless -u 100 -r 25 --run-time 1m --host http://127.0.0.1:8080
 ```
 
 ---
@@ -140,7 +138,7 @@ locust -f load_test/locustfile.py --tags settings --headless -u 100 -r 25 --run-
 ### В. Режим с графическим веб-интерфейсом (Web UI)
 Запустите Locust:
 ```bash
-locust -f load_test/locustfile.py --host http://127.0.0.1:8080
+uv run --locked --group load-test locust -f load_test/locustfile.py --host http://127.0.0.1:8080
 ```
 Откройте браузер по адресу: **http://127.0.0.1:8089**
 - **Number of users:** `100`
