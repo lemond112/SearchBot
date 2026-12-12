@@ -1,0 +1,11 @@
+# Include only the dependency metadata and bot source files.
+**
+!.python-version
+!pyproject.toml
+!uv.lock
+!config.py
+!exceptions.py
+!main.py
+!bot/**/*.py
+!search/**/*.py
+!user_settings/**/*.py
