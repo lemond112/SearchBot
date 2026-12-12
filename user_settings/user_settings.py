@@ -8,32 +8,32 @@ DATA_DIR = BASE_DIR / "data"
 
 
 class SettingsStorage:
-    SETTINGS_FILE = DATA_DIR / "user_settings.json"
-
-    def __init__(self, default_limit: dict[str, int]):
+    def __init__(self, default_limit: dict[str, int], *, data_dir: Path = DATA_DIR):
         self.default_limit = default_limit
-        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        self.settings_file = data_dir / "user_settings.json"
+        data_dir.mkdir(parents=True, exist_ok=True)
         self.users = self._load_settings()
         self._lock = asyncio.Lock()
 
     def _load_settings(self):
         try:
-            with open(self.SETTINGS_FILE, "r", encoding="utf-8") as f:
+            with self.settings_file.open(encoding="utf-8") as f:
                 return json.load(f)
         except (FileNotFoundError, json.JSONDecodeError):
             return {}
 
     def _write_file(self, content: str) -> None:
-        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        data_dir = self.settings_file.parent
+        data_dir.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(
             mode="w",
-            dir=DATA_DIR,
+            dir=data_dir,
             delete=False,
             encoding="utf-8",
         ) as f:
             f.write(content)
             temp_path = Path(f.name)
-        temp_path.replace(self.SETTINGS_FILE)
+        temp_path.replace(self.settings_file)
 
     def get_user_limits(self, user_id: int) -> dict[str, int]:
         user_key = str(user_id)

@@ -1,8 +1,12 @@
 import itertools
+import logging
 import os
 import random
+from collections import Counter
+from collections.abc import Mapping
 
-from locust import HttpUser, constant_pacing, tag, task
+from locust import HttpUser, constant_pacing, events, tag, task
+from locust.env import Environment
 
 # Monotonically increasing ID counter for realistic update_id tracking
 _update_id_seq = itertools.count(1_000_000)
@@ -29,6 +33,9 @@ SAMPLE_QUERIES = [
 
 PROVIDERS = ["Wikipedia", "GitHub", "StackOverflow"]
 ACTIONS = ["inc", "dec"]
+provider_counts: dict[str, Counter[str]] = {name: Counter() for name in PROVIDERS}
+search_counts: Counter[str] = Counter()
+logger = logging.getLogger(__name__)
 
 
 def make_telegram_message_update(user_id: int, first_name: str, text: str) -> dict:
@@ -91,16 +98,55 @@ def make_telegram_callback_update(
     }
 
 
-# Acceptable SLA response time threshold in seconds.
-# Telegram Webhook hard cutoff is 5.0s (requests taking longer will trigger webhook redelivery/timeouts).
+# Local pass/fail threshold evaluated after the webhook responds.
 MAX_RESPONSE_TIME_S = float(os.getenv("LOCUST_TIMEOUT_S", "5.0"))
+
+
+@events.test_start.add_listener
+def select_active_users(environment: Environment, **kwargs) -> None:
+    search_counts.clear()
+    for counts in provider_counts.values():
+        counts.clear()
+
+    # Locust filters tasks by tag before test_start but still schedules empty classes.
+    active_users = [user for user in environment.user_classes if user.tasks]
+    if not active_users:
+        raise SystemExit("No tasks match the selected user classes and tags.")
+    environment.user_classes = active_users
+
+
+@events.test_stop.add_listener
+def report_search_outcomes(**kwargs) -> None:
+    # Keep provider counters out of Locust's HTTP request count and RPS.
+    if search_counts:
+        logger.info("Search outcomes: %s", dict(search_counts))
+        for name, counts in provider_counts.items():
+            logger.info("%s: %s", name, dict(counts))
+
+
+def record_search_outcomes(headers: Mapping[str, str]) -> None:
+    if headers.get("X-Search-Overloaded"):
+        search_counts["overloaded"] += 1
+        return
+
+    outcomes = [headers.get(f"X-Provider-{name}", "") for name in PROVIDERS]
+    if not all(outcomes):
+        return
+    for name, outcome in zip(PROVIDERS, outcomes):
+        provider_counts[name][outcome] += 1
+    completed = sum(outcome in ("success", "empty") for outcome in outcomes)
+    if completed == len(PROVIDERS):
+        search_counts["complete"] += 1
+    elif completed:
+        search_counts["partial"] += 1
+    else:
+        search_counts["failed"] += 1
 
 
 class BaseTelegramUser(HttpUser):
     """Base user with initialized user identification and paced wait time."""
 
     abstract = True
-    # 1.0 second pacing per user: 1 request/sec -> 100 users = 100 RPS
     wait_time = constant_pacing(1.0)
 
     def on_start(self):
@@ -113,6 +159,8 @@ class BaseTelegramUser(HttpUser):
         with self.client.post(
             "/webhook", json=payload, name=name, catch_response=True
         ) as response:
+            if "message" in payload:
+                record_search_outcomes(response.headers)
             # Use Locust's monotonic response_time (perf_counter) to avoid wall-clock jumps on Linux/WSL2
             duration_s = (
                 response.request_meta["response_time"] / 1000.0
@@ -134,7 +182,6 @@ class SingleSearchUser(BaseTelegramUser):
     """
     Scenario 1: Single query search.
     Hammers the search handler repeatedly with the same single query.
-    100 users with 1.0s pacing generate exactly 100 RPS.
     """
 
     weight = 4
@@ -157,7 +204,6 @@ class MultiSearchUser(BaseTelegramUser):
     """
     Scenario 2: Multiple varying search queries.
     Hammers the search handler with a diverse distribution of search queries.
-    100 users with 1.0s pacing generate exactly 100 RPS.
     """
 
     weight = 4
@@ -184,11 +230,9 @@ class SettingsAndSearchUser(BaseTelegramUser):
     1. The user presses an inline button to adjust provider limits (inc/dec).
     2. The user immediately sends a search query using those limits.
     Each iteration performs 2 requests (callback + search).
-    With 2.0s pacing, 100 users generate exactly 100 RPS (50 callbacks/sec + 50 searches/sec).
     """
 
     weight = 2
-    # 2.0 second pacing for 2 requests per iteration = 1 request/sec per user -> 100 users = 100 RPS
     wait_time = constant_pacing(2.0)
 
     @tag("settings", "combined")

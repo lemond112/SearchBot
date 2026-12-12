@@ -1,6 +1,8 @@
 import argparse
 import asyncio
 import logging
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import httpx
 from aiogram import Bot, Dispatcher
@@ -9,6 +11,7 @@ from aiohttp import web
 
 from bot.handlers import handlers_router
 from config import settings
+from load_test.metrics import MeasuredSearchService, provider_headers
 from load_test.mock_providers import create_mock_providers
 from load_test.mock_session import MockedSession
 from search.providers import GitHubProvider, StackOverflowProvider, WikipediaProvider
@@ -81,9 +84,8 @@ def create_app(args: argparse.Namespace) -> web.Application:
     logging.getLogger("aiogram").setLevel(logging.WARNING)
     logging.getLogger("aiohttp.access").setLevel(logging.WARNING)
 
-    # Use a dummy or configured token with MockedSession (never calls api.telegram.org)
-    token = settings.bot_token or "1234567890:TEST_TOKEN_FOR_LOAD_TESTING"
-    bot = Bot(token=token, session=MockedSession())
+    # Telegram calls are mocked even when the search providers are real.
+    bot = Bot(token="1234567890:TEST_TOKEN_FOR_LOAD_TESTING", session=MockedSession())
 
     # Build providers (Mock by default, Real if --real-providers passed)
     http_client = None
@@ -119,13 +121,17 @@ def create_app(args: argparse.Namespace) -> web.Application:
         mode = "mock_providers"
 
     search_semaphore = asyncio.Semaphore(args.semaphore_limit)
-    search_service = SearchService(
+    service_class = (
+        SearchService if args.handle_in_background else MeasuredSearchService
+    )
+    search_service = service_class(
         providers, settings.default_results_limit, search_semaphore
     )
     default_limits = {
         provider.name: settings.default_results_limit for provider in providers
     }
-    users_settings = SettingsStorage(default_limits)
+    settings_dir = TemporaryDirectory(prefix="searchbot-load-test-")
+    users_settings = SettingsStorage(default_limits, data_dir=Path(settings_dir.name))
 
     dp = Dispatcher()
     dp.include_router(handlers_router)
@@ -135,7 +141,9 @@ def create_app(args: argparse.Namespace) -> web.Application:
     dp["providers"] = providers
     dp["users_settings"] = users_settings
 
-    app = web.Application()
+    app = web.Application(
+        middlewares=[] if args.handle_in_background else [provider_headers]
+    )
     app["test_mode"] = mode
     app["http_client"] = http_client
 
@@ -155,8 +163,11 @@ def create_app(args: argparse.Namespace) -> web.Application:
     setup_application(app, dp, bot=bot)
 
     async def on_cleanup(app_: web.Application):
-        if app_.get("http_client"):
-            await app_["http_client"].aclose()
+        try:
+            if app_.get("http_client"):
+                await app_["http_client"].aclose()
+        finally:
+            settings_dir.cleanup()
 
     app.on_cleanup.append(on_cleanup)
     return app
