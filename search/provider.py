@@ -31,38 +31,43 @@ class SearchProvider(ABC):
         self, target_url: str, params: dict[str, Any]
     ) -> dict[str, Any]:
         async with self.limiter:
+            # Request URLs and upstream errors can contain keys and search queries.
             try:
                 response = await self.client.get(
                     target_url, params=params, headers=self.headers
                 )
                 response.raise_for_status()
                 return response.json()
-            except httpx.PoolTimeout as e:
+            except httpx.PoolTimeout:
                 logger.error(
                     f"[{self.name}] Закончились свободные соединения в пуле httpx!"
                 )
-                raise ResourceLimitError() from e
+                raise ResourceLimitError() from None
             except (httpx.TimeoutException, httpx.NetworkError) as e:
                 logger.warning(
-                    f"[{self.name}] Сбой сети или таймаут при обращении к сервису: {e}"
+                    "[%s] Сбой сети или таймаут при обращении к сервису (%s)",
+                    self.name,
+                    type(e).__name__,
                 )
-                raise NetworkTimeoutError() from e
+                raise NetworkTimeoutError() from None
             except httpx.HTTPStatusError as e:
                 status = e.response.status_code
                 if status in (429, 403):
                     logger.warning(
                         f"[{self.name}] Сервис ограничил нас по частоте (HTTP {status})"
                     )
-                    raise ResourceLimitError() from e
-                logger.exception(
+                    raise ResourceLimitError() from None
+                logger.error(
                     f"[{self.name}] Ошибка статуса внешнего сервиса (HTTP {status})"
                 )
-                raise SearchProviderError() from e
+                raise SearchProviderError() from None
             except Exception as e:
-                logger.exception(
-                    f"[{self.name}] Непредвиденный сбой при запросе к провайдеру"
+                logger.error(
+                    "[%s] Непредвиденный сбой при запросе к провайдеру (%s)",
+                    self.name,
+                    type(e).__name__,
                 )
-                raise SearchProviderError() from e
+                raise SearchProviderError() from None
 
     async def _fetch_with_retry(
         self, params: dict[str, Any], url: str | None = None

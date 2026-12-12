@@ -76,6 +76,8 @@ def create_app(args: argparse.Namespace) -> web.Application:
         level=logging.INFO,
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     )
+    # HTTPX logs request URLs at INFO, including query parameters with API keys.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("aiogram").setLevel(logging.WARNING)
     logging.getLogger("aiohttp.access").setLevel(logging.WARNING)
 

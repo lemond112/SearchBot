@@ -166,6 +166,7 @@ Ruff проверяет стиль и форматирование исходн�
 uv run --locked --group dev ruff check .
 uv run --locked --group dev ruff format --check .
 uv run --locked --all-groups mypy .
+uv run --locked python -m unittest discover -s tests
 ```
 
 Для автоформатирования выполните `uv run --locked --group dev ruff format .`.

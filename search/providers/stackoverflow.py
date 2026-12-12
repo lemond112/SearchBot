@@ -42,8 +42,11 @@ class StackOverflowProvider(SearchProvider):
         data = await self._safe_search(params)
 
         if "error_id" in data:
+            error_id = data["error_id"]
             logger.warning(
-                f"[{self.name}] Ошибка API: {data.get('error_message')}(id: {data.get('error_id')})"
+                "[%s] Ошибка API (id: %s)",
+                self.name,
+                error_id if isinstance(error_id, int) else "не указан",
             )
             raise ResourceLimitError()
 
