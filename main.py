@@ -1,8 +1,6 @@
 import asyncio
 import logging
 import sys
-from logging.handlers import TimedRotatingFileHandler
-from pathlib import Path
 
 import httpx
 from aiogram import Bot, Dispatcher
@@ -15,27 +13,9 @@ from user_settings import SettingsStorage
 
 
 def setup_logging():
-    log_dir = Path("logs")
-    log_dir.mkdir(exist_ok=True)
-
-    log_format = "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
-    formatter = logging.Formatter(log_format)
-
-    console_handler = logging.StreamHandler()
-    console_handler.setFormatter(formatter)
-
-    file_handler = TimedRotatingFileHandler(
-        filename=log_dir / "bot.log",
-        when="midnight",
-        interval=1,
-        backupCount=7,
-        encoding="utf-8",
-    )
-    file_handler.setFormatter(formatter)
-
     logging.basicConfig(
         level=logging.INFO,
-        handlers=[console_handler, file_handler],
+        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     )
 
     logging.getLogger("httpx").setLevel(logging.WARNING)

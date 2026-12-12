@@ -12,7 +12,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 
 RUN groupadd --system searchbot \
     && useradd --system --gid searchbot --no-create-home searchbot \
-    && install -d -o searchbot -g searchbot /app/data /app/logs
+    && install -d -o searchbot -g searchbot /app/data
 
 COPY --from=dependencies /app/.venv .venv
 COPY config.py exceptions.py main.py ./
